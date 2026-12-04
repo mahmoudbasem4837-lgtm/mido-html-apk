@@ -1,0 +1,8 @@
+{
+  "appId": "com.medo.app",
+  "appName": "متصفح",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
