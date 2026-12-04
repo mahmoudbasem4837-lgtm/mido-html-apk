@@ -2,11 +2,297 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>منصه الفرينسيسكان</title>
-  <style>html,body,iframe{margin:0;padding:0;width:100%;height:100%;border:0;background:#070d19;}</style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>محوّل HTML / ZIP / رابط إلى APK</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    html, body { margin: 0; padding: 0; min-height: 100%; background: #070c16; color: #f1f5f9; }
+    .wrap { max-width: 540px; margin: 0 auto; padding: 18px 14px 36px; }
+    .card { background: #10192b; border: 1px solid #243454; border-radius: 20px; padding: 18px; }
+    h1 { margin: 0 0 6px; font-size: 1.3rem; font-weight: 900; }
+    .sub { margin: 0 0 16px; color: #94a3b8; font-size: 0.88rem; line-height: 1.5; }
+    .field { margin-bottom: 12px; }
+    label { display: block; font-size: 0.82rem; color: #cbd5e1; font-weight: 700; margin-bottom: 6px; }
+    select, input, textarea {
+      width: 100%; padding: 11px 12px; border-radius: 12px;
+      border: 1px solid #293b5e; background: #090f1d; color: #fff; font-size: 0.92rem;
+    }
+    textarea { min-height: 110px; font-family: monospace; resize: vertical; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn-main {
+      width: 100%; margin-top: 8px; padding: 14px; border: 0; border-radius: 14px;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: #fff; font-size: 1rem; font-weight: 900; cursor: pointer;
+    }
+    .btn-main:disabled { opacity: 0.55; cursor: not-allowed; }
+    .status-box {
+      margin-top: 14px; padding: 12px; border-radius: 12px;
+      background: #090f1d; border: 1px solid #1e2d4a;
+      font-size: 0.86rem; color: #cbd5e1; line-height: 1.55; white-space: pre-line;
+    }
+    .download-panel {
+      margin-top: 14px; padding: 14px; border-radius: 14px;
+      background: rgba(22, 163, 74, 0.14); border: 1px solid rgba(34, 197, 94, 0.5);
+      display: none; text-align: center;
+    }
+    .download-panel.show { display: block; }
+    .dl-title { font-weight: 900; color: #4ade80; font-size: 0.98rem; margin-bottom: 10px; }
+    .btn-download {
+      display: block; width: 100%; text-decoration: none;
+      padding: 14px; border-radius: 12px;
+      background: linear-gradient(135deg, #16a34a, #22c55e);
+      color: #fff; font-weight: 900; font-size: 1.02rem;
+    }
+  </style>
 </head>
 <body>
-  <iframe src="https://franciscanmaghagha.nexaschool.academy/" allow="camera; microphone; autoplay"></iframe>
+  <div class="wrap">
+    <div class="card">
+      <h1>محوّل HTML / ZIP / الرابط إلى APK</h1>
+      <p class="sub">ارفع ملف HTML أو ملف مضغوط ZIP أو اكتب رابط موقع، وحدّد اسم التطبيق واسم الحزمة لكل تطبيق جديد، ثم اضغط تحويل وانتظر زر التحميل المباشر هنا.</p>
+
+      <div class="grid2">
+        <div class="field">
+          <label>نوع الملف أو المصدر</label>
+          <select id="modeSelect">
+            <option value="html">ملف / كود HTML</option>
+            <option value="zip">ملف مضغوط (ZIP)</option>
+            <option value="url">رابط موقع (URL)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>اسم التطبيق (App Name)</label>
+          <input id="appName" type="text" value="ModoApp" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>اسم الحزمة / Package ID (غيّره لكل تطبيق جديد)</label>
+        <input id="packageId" type="text" value="com.modo.app1" placeholder="مثال: com.modo.app2" />
+      </div>
+
+      <div class="field" id="htmlBox">
+        <label>اختر ملف HTML أو الصق الكود</label>
+        <input id="htmlFile" type="file" accept=".html,.htm" style="margin-bottom:8px;" />
+        <textarea id="htmlText" placeholder="<!DOCTYPE html>..."></textarea>
+      </div>
+
+      <div class="field" id="zipBox" style="display:none;">
+        <label>اختر ملف ZIP</label>
+        <input id="zipFile" type="file" accept=".zip,application/zip" />
+      </div>
+
+      <div class="field" id="urlBox" style="display:none;">
+        <label>رابط الموقع (URL)</label>
+        <input id="urlInput" type="url" placeholder="https://example.com" />
+      </div>
+
+      <div class="grid2">
+        <div class="field">
+          <label>المستودع (Owner/Repo)</label>
+          <input id="ghRepo" type="text" value="mahmoudbasem4837-lgtm/mido-html-apk" />
+        </div>
+        <div class="field">
+          <label>الفرع (Branch)</label>
+          <input id="ghBranch" type="text" value="main" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>رمز GitHub Token</label>
+        <input id="ghToken" type="password" placeholder="الصق التوكن هنا" />
+      </div>
+
+      <button class="btn-main" id="convertBtn">⚡ تحويل إلى APK</button>
+
+      <div class="status-box" id="statusBox">جاهز. ضع الملف أو الرابط واضغط "تحويل إلى APK".</div>
+
+      <div class="download-panel" id="downloadPanel">
+        <div class="dl-title" id="dlFileName">ملف APK جاهز للتحميل</div>
+        <a class="btn-download" id="downloadBtn" href="#" download>📲 تحميل ملف APK الآن</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const modeSelect = document.getElementById("modeSelect");
+    const htmlBox = document.getElementById("htmlBox");
+    const zipBox = document.getElementById("zipBox");
+    const urlBox = document.getElementById("urlBox");
+    const statusBox = document.getElementById("statusBox");
+    const downloadPanel = document.getElementById("downloadPanel");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const dlFileName = document.getElementById("dlFileName");
+    const convertBtn = document.getElementById("convertBtn");
+    let watchTimer = null;
+
+    modeSelect.onchange = () => {
+      const v = modeSelect.value;
+      htmlBox.style.display = v === "html" ? "block" : "none";
+      zipBox.style.display = v === "zip" ? "block" : "none";
+      urlBox.style.display = v === "url" ? "block" : "none";
+    };
+
+    document.getElementById("htmlFile").onchange = async (e) => {
+      const file = e.target.files[0];
+      if (file) document.getElementById("htmlText").value = await file.text();
+    };
+
+    function bytesToBase64(bytes) {
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function strToBase64(str) {
+      return bytesToBase64(new TextEncoder().encode(str));
+    }
+
+    function buildUrlPage(targetUrl, title) {
+      return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>${title}</title><style>html,body,iframe{margin:0;padding:0;width:100%;height:100%;border:0;overflow:hidden;background:#000}</style></head><body><iframe src="${targetUrl}" allow="autoplay; fullscreen; camera; microphone" allowfullscreen></iframe></body></html>`;
+    }
+
+    function sanitizePackageId(raw) {
+      const cleaned = (raw || "com.modo.app")
+        .toLowerCase()
+        .replace(/[^a-z0-9._]/g, "")
+        .replace(/^\.+|\.+$/g, "");
+      return cleaned.includes(".") ? cleaned : `com.modo.${cleaned || "app"}`;
+    }
+
+    async function pushToRepo(repo, branch, token, path, base64Data, commitMsg) {
+      const url = `https://api.github.com/repos/${repo}/contents/${path}`;
+      let sha;
+      const getRes = await fetch(`${url}?ref=${encodeURIComponent(branch)}`, {
+        headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" }
+      });
+      if (getRes.ok) { const info = await getRes.json(); sha = info.sha; }
+      const putRes = await fetch(url, {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: "application/vnd.github+json",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ message: commitMsg, content: base64Data, branch, ...(sha ? { sha } : {}) })
+      });
+      if (!putRes.ok) throw new Error(`فشل الرفع (${putRes.status}): ${await putRes.text()}`);
+    }
+
+    async function getApkDownloadInfo(repo, token) {
+      const relRes = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
+        headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" }
+      });
+      if (relRes.ok) {
+        const rel = await relRes.json();
+        const apkAsset = (rel.assets || []).find(a => a.name && a.name.toLowerCase().endsWith(".apk"));
+        if (apkAsset) return { url: apkAsset.browser_download_url, name: apkAsset.name };
+      }
+      return null;
+    }
+
+    async function watchBuild(repo, token, startTimeMs) {
+      try {
+        const runsRes = await fetch(`https://api.github.com/repos/${repo}/actions/runs?per_page=3`, {
+          headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" }
+        });
+        if (!runsRes.ok) {
+          watchTimer = setTimeout(() => watchBuild(repo, token, startTimeMs), 7000);
+          return;
+        }
+        const data = await runsRes.json();
+        const runs = data.workflow_runs || [];
+        const run = runs.find(r => new Date(r.created_at).getTime() >= startTimeMs - 15000) || runs[0];
+
+        if (!run) {
+          statusBox.textContent = "⏳ في انتظار بدء عملية البناء في GitHub...";
+          watchTimer = setTimeout(() => watchBuild(repo, token, startTimeMs), 7000);
+          return;
+        }
+
+        if (run.status !== "completed") {
+          statusBox.textContent = `⏳ جاري تحويل الملف وبناء APK في GitHub...\nالحالة الحالية: ${run.status}\nانتظر هنا، أول ما يخلص هيظهر لك زر التحميل تحت على طول.`;
+          watchTimer = setTimeout(() => watchBuild(repo, token, startTimeMs), 7000);
+          return;
+        }
+
+        convertBtn.disabled = false;
+
+        if (run.conclusion === "success") {
+          const apkInfo = await getApkDownloadInfo(repo, token);
+          if (apkInfo) {
+            dlFileName.textContent = `✅ تم تجهيز الملف: ${apkInfo.name}`;
+            downloadBtn.href = apkInfo.url;
+            downloadBtn.setAttribute("download", apkInfo.name);
+            downloadPanel.classList.add("show");
+            statusBox.textContent = "✅ اكتمل بناء ملف APK بنجاح! اضغط زر التحميل بالأسفل لتنزيله على الموبايل.";
+          } else {
+            dlFileName.textContent = "✅ اكتمل البناء بنجاح!";
+            downloadBtn.href = `https://github.com/${repo}/actions/runs/${run.id}`;
+            downloadBtn.removeAttribute("download");
+            downloadPanel.classList.add("show");
+            statusBox.textContent = "✅ اكتمل البناء بنجاح! افتح زر التحميل للوصول للملف.";
+          }
+        } else {
+          statusBox.textContent = `❌ فشل البناء (${run.conclusion}). تأكد من صحة الملف أو الرابط وجرّب مرة أخرى.`;
+        }
+      } catch (err) {
+        statusBox.textContent = `خطأ أثناء متابعة البناء: ${err.message}`;
+        convertBtn.disabled = false;
+      }
+    }
+
+    convertBtn.onclick = async () => {
+      const repo = document.getElementById("ghRepo").value.trim();
+      const branch = document.getElementById("ghBranch").value.trim() || "main";
+      const token = document.getElementById("ghToken").value.trim();
+      const appName = (document.getElementById("appName").value.trim() || "ModoApp").replace(/[^a-zA-Z0-9 _-]/g, "").trim() || "ModoApp";
+      const pkgId = sanitizePackageId(document.getElementById("packageId").value.trim());
+
+      if (!repo || !token) {
+        statusBox.textContent = "أدخل اسم المستودع ورمز GitHub Token أولاً.";
+        return;
+      }
+
+      clearTimeout(watchTimer);
+      downloadPanel.classList.remove("show");
+      convertBtn.disabled = true;
+      statusBox.textContent = "جاري رفع المصدر وإعدادات التطبيق إلى GitHub...";
+      const startedAt = Date.now();
+
+      try {
+        const capConfig = JSON.stringify({
+          appId: pkgId,
+          appName: appName,
+          webDir: "www",
+          server: { androidScheme: "https" }
+        }, null, 2);
+
+        const mode = modeSelect.value;
+        if (mode === "html") {
+          const code = document.getElementById("htmlText").value.trim();
+          if (!code) { convertBtn.disabled = false; statusBox.textContent = "اختر ملف HTML أو الصق كود HTML أولاً."; return; }
+          await pushToRepo(repo, branch, token, "www/index.html", strToBase64(code), `Build APK from HTML (${appName})`);
+        } else if (mode === "zip") {
+          const zFile = document.getElementById("zipFile").files[0];
+          if (!zFile) { convertBtn.disabled = false; statusBox.textContent = "اختر ملف ZIP أولاً."; return; }
+          const buf = await zFile.arrayBuffer();
+          await pushToRepo(repo, branch, token, "www/bundle.zip", bytesToBase64(new Uint8Array(buf)), `Build APK from ZIP (${appName})`);
+        } else if (mode === "url") {
+          const targetUrl = document.getElementById("urlInput").value.trim();
+          if (!targetUrl) { convertBtn.disabled = false; statusBox.textContent = "اكتب رابط الموقع أولاً."; return; }
+          await pushToRepo(repo, branch, token, "www/index.html", strToBase64(buildUrlPage(targetUrl, appName)), `Build APK from URL (${appName})`);
+        }
+
+        await pushToRepo(repo, branch, token, "capacitor.config.json", strToBase64(capConfig), `Configure ${appName} (${pkgId})`);
+
+        statusBox.textContent = "⏳ تم إرسال الملف واسم التطبيق والحزمة! التطبيق يتابع GitHub الآن وسيظهر لك زر تحميل ملف الـ APK هنا بمجرد انتهائه.";
+        watchTimer = setTimeout(() => watchBuild(repo, token, startedAt), 5000);
+      } catch (err) {
+        convertBtn.disabled = false;
+        statusBox.textContent = err.message;
+      }
+    };
+  </script>
 </body>
 </html>
