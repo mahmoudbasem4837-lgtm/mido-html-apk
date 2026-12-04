@@ -17,24 +17,34 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Setup Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          cache: false
+          api-level: 34
+          build-tools: '34.0.0'
 
-      - name: Prepare web source (ZIP or www)
+      - name: Prepare web source (URL, HTML, or ZIP)
         shell: bash
         run: |
           mkdir -p www
-          ZIP_FOUND=$(find . -maxdepth 2 -type f -name "*.zip" | head -n 1 || true)
+          ZIP_FOUND=""
+          if [ -f "build_project.zip" ]; then
+            ZIP_FOUND="build_project.zip"
+          else
+            ZIP_FOUND=$(find . -maxdepth 2 -type f -name "*.zip" ! -path "./android/*" | head -n 1 || true)
+          fi
+
           if [ -n "$ZIP_FOUND" ]; then
-            echo "Found ZIP archive: $ZIP_FOUND"
+            echo "Extracting ZIP source: $ZIP_FOUND"
             rm -rf www/*
             unzip -o "$ZIP_FOUND" -d www/
             NESTED_INDEX=$(find www -name "index.html" | head -n 1 || true)
@@ -43,6 +53,7 @@ jobs:
               cp -r "$SRC_DIR"/* www/
             fi
           fi
+
           if [ ! -f "www/index.html" ]; then
             echo "<!DOCTYPE html><html><head><meta charset='utf-8'><title>App</title></head><body><h3>Ready</h3></body></html>" > www/index.html
           fi
@@ -55,7 +66,7 @@ jobs:
           fi
           npm install --no-save @capacitor/core @capacitor/cli @capacitor/android
 
-          APP_ID="com.medo.builderapp"
+          APP_ID="com.medo.htmltoapk"
           APP_NAME="MedoApp"
           if [ -f "capacitor.config.json" ]; then
             PARSED_ID=$(node -e "try{const c=require('./capacitor.config.json');if(c.appId)console.log(c.appId);}catch{}" || true)
