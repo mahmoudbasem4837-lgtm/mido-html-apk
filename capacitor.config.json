@@ -1,0 +1,8 @@
+{
+  "appId": "com.medo.htmltoapk",
+  "appName": "متصفح",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
