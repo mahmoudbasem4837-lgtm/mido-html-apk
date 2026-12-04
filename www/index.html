@@ -3,20 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>HTML to APK Builder + AI</title>
+  <title>استوديو المتصفح والملفات والتنزيلات</title>
   <style>
     :root {
-      --bg: #070d19;
-      --panel: #0f182b;
-      --card: #16223c;
-      --border: #253659;
-      --accent: #22c55e;
-      --accent-dark: #15803d;
-      --blue: #38bdf8;
-      --amber: #f59e0b;
-      --danger: #ef4444;
+      --bg: #070c16;
+      --panel: #0f172a;
+      --card: #162138;
+      --border: #263656;
+      --green: #16a34a;
+      --green-bright: #22c55e;
+      --blue: #0284c7;
+      --blue-bright: #38bdf8;
+      --purple: #7c3aed;
+      --amber: #d97706;
+      --err: #ef4444;
       --text: #f8fafc;
       --muted: #94a3b8;
+      --nav-h: 68px;
     }
     * {
       box-sizing: border-box;
@@ -25,80 +28,72 @@
       font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
-    html, body {
+    body {
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      width: 100%;
-      overflow-x: hidden;
-      touch-action: pan-y;
-    }
-    body {
-      padding: 12px;
+      padding: 12px 12px calc(var(--nav-h) + 22px);
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
     header {
-      background: linear-gradient(135deg, #112242, #091120);
+      background: linear-gradient(135deg, #10203e, #0a1120);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 12px 14px;
+      padding: 13px 15px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
       flex-wrap: wrap;
-      gap: 8px;
     }
-    header h1 { font-size: 16px; font-weight: 800; color: #4ade80; }
-    header p { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .pill {
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      color: #7dd3fc;
-      padding: 4px 10px;
+    header h1 {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--green-bright);
+    }
+    header p {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .badge {
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #86efac;
+      padding: 5px 11px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 700;
     }
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+    .tab-section {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
     }
-    .tab-btn {
-      background: var(--panel);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 8px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      touch-action: manipulation;
+    .tab-section.active {
+      display: flex;
     }
-    .tab-btn.active {
-      background: linear-gradient(135deg, #0369a1, var(--blue));
-      color: #03101a;
-      border-color: transparent;
-    }
-    .tab-panel { display: none; flex-direction: column; gap: 12px; }
-    .tab-panel.active { display: flex; }
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 14px;
+      padding: 13px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
     }
-    .card-title { font-size: 14px; font-weight: 800; color: var(--blue); }
-    .field-group { display: flex; flex-direction: column; gap: 5px; }
-    label { font-size: 12px; font-weight: 700; color: var(--muted); }
-    input[type="text"], input[type="password"], select, textarea {
+    label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 5px;
+    }
+    input[type="url"], input[type="search"], input[type="text"], select {
       width: 100%;
-      background: #080e1a;
+      background: #080d18;
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 11px;
@@ -106,35 +101,15 @@
       font-size: 13px;
       outline: none;
     }
-    textarea { min-height: 78px; resize: vertical; line-height: 1.5; }
-    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
-    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    @media (max-width: 560px) {
-      .two-col { grid-template-columns: 1fr; }
+    input:focus, select:focus {
+      border-color: var(--green-bright);
     }
-    .chips-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
-    .chip {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 12px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-    }
-    .controls-row {
+    .row-actions {
       display: flex;
-      flex-wrap: wrap;
       gap: 8px;
-      align-items: center;
+      flex-wrap: wrap;
     }
-    button, .btn-link {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
+    button {
       border: none;
       border-radius: 11px;
       padding: 10px 13px;
@@ -144,735 +119,1184 @@
       color: var(--text);
       background: var(--card);
       border: 1px solid var(--border);
-      user-select: none;
-      touch-action: manipulation;
+      transition: transform 0.12s ease, background 0.15s ease;
     }
-    button:active, .btn-link:active { transform: scale(0.98); }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    button.primary, .btn-link.primary {
-      background: linear-gradient(135deg, var(--accent-dark), var(--accent));
-      color: #03150a;
+    button:active {
+      transform: scale(0.97);
+    }
+    button.green-btn {
+      background: linear-gradient(135deg, var(--green), var(--green-bright));
+      color: #04160b;
+      border: none;
+      flex: 1;
+      min-width: 145px;
+    }
+    button.blue-btn {
+      background: linear-gradient(135deg, var(--blue), var(--blue-bright));
+      color: #04101c;
       border: none;
     }
-    button.info, .btn-link.info {
-      background: linear-gradient(135deg, #0369a1, var(--blue));
-      color: #03101a;
-      border: none;
-    }
-    button.warn {
-      background: rgba(245, 158, 11, 0.16);
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      color: #fde68a;
-    }
-    button.danger {
+    button.danger-btn {
       background: rgba(239, 68, 68, 0.16);
       border: 1px solid rgba(239, 68, 68, 0.45);
-      color: #fca5a5;
+      color: #fecaca;
     }
-    .preview-box {
-      background: #04070f;
+    .formats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 560px) {
+      .formats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .format-panel {
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .app-icon-badge {
-      width: 54px;
-      height: 54px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #16a34a, #0284c7);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 22px;
-      font-weight: 900;
-      color: #fff;
-      flex-shrink: 0;
-      overflow: hidden;
-    }
-    .app-icon-badge img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-    pre {
-      background: #04070f;
-      border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 13px;
       padding: 11px;
-      font-size: 11px;
-      color: #cbd5e1;
-      overflow: auto;
-      max-height: 240px;
-      direction: ltr;
-      text-align: left;
-      line-height: 1.45;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-    .log-box {
-      background: #04070f;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 11px;
-      color: #cbd5e1;
-      max-height: 170px;
-      overflow: auto;
-      line-height: 1.55;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 8px;
     }
-    .status-bar {
-      background: #080e1a;
-      border-right: 3px solid var(--blue);
+    .format-panel h3 {
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .quality-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .quality-opt {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 11px;
       border-radius: 10px;
-      padding: 10px 12px;
+      background: #080d18;
+      border: 1px solid var(--border);
       font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .quality-opt:hover {
+      border-color: var(--green-bright);
+    }
+    .status-box {
+      padding: 10px 12px;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #080d18;
+      border-right: 3px solid var(--blue-bright);
       color: #bae6fd;
       line-height: 1.5;
     }
-    .status-bar.ok { border-right-color: var(--accent); color: #bbf7d0; }
+    .status-box.ok {
+      border-right-color: var(--green-bright);
+      color: #bbf7d0;
+    }
+    .status-box.err {
+      border-right-color: var(--err);
+      color: #fecaca;
+    }
+    .browser-frame-wrap {
+      background: #050811;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      overflow: hidden;
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .browser-bar {
+      background: #0b1324;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    iframe#webFrame {
+      width: 100%;
+      height: 390px;
+      border: none;
+      background: #000000;
+    }
+    .browser-tip {
+      padding: 14px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+    .floating-dl-btn {
+      position: fixed;
+      left: 16px;
+      bottom: calc(var(--nav-h) + 16px);
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #16a34a, #22c55e);
+      color: #03150a;
+      border: 2px solid #bbf7d0;
+      box-shadow: 0 10px 26px rgba(34, 197, 94, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 900;
+      z-index: 55;
+      padding: 0;
+    }
+    .floating-dl-btn span.lbl {
+      font-size: 9px;
+      font-weight: 800;
+      margin-top: 1px;
+    }
+    .list-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .item-row {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .item-meta {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .item-title {
+      font-size: 12px;
+      font-weight: 800;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .item-sub {
+      font-size: 11px;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .mini-btn {
+      padding: 7px 10px;
+      font-size: 11px;
+      border-radius: 9px;
+    }
+    .filters {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .filter-chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #080d18;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .filter-chip.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--blue-bright);
+      color: #e0f2fe;
+    }
+    .setting-row {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .setting-row strong {
+      font-size: 12px;
+      display: block;
+    }
+    .setting-row small {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .empty-box {
+      text-align: center;
+      padding: 20px 12px;
+      color: var(--muted);
+      font-size: 12px;
+      background: #080d18;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      line-height: 1.65;
+    }
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 14, 0.86);
+      z-index: 70;
+      padding: 14px;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-backdrop.show {
+      display: flex;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 520px;
+      max-height: 88vh;
+      overflow: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .choice-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .choice-card {
+      padding: 14px 10px;
+      border-radius: 13px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .choice-card.video {
+      background: rgba(34, 197, 94, 0.16);
+      border: 1px solid rgba(34, 197, 94, 0.55);
+      color: #dcfce7;
+    }
+    .choice-card.audio {
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      color: #e0f2fe;
+    }
+    .choice-card small {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .modal-media {
+      width: 100%;
+      max-height: 320px;
+      border-radius: 10px;
+      background: #050811;
+    }
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--nav-h);
+      background: rgba(10, 17, 32, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 45;
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      padding: 6px 4px;
+    }
+    .nav-btn .ico {
+      font-size: 17px;
+      line-height: 1;
+    }
+    .nav-btn.active {
+      color: var(--green-bright);
+      background: rgba(34, 197, 94, 0.08);
+      border-top: 2px solid var(--green-bright);
+    }
   </style>
 </head>
 <body>
+
   <header>
     <div>
-      <h1>📦 HTML to APK Builder + AI</h1>
-      <p>إعداد مشروع HTML/URL وتوليد ملفات الغلاف والإعدادات وسجل البناء مع مساعد AI</p>
+      <h1 id="headerTitle">🌐 المتصفح ومحمّل الجودات</h1>
+      <p id="headerSub">افتح أي رابط واضغط زر التحميل العائم لاختيار فيديو أو صوت بجودات متعددة</p>
     </div>
-    <span class="pill">Builder + WebView + AI</span>
+    <span class="badge">5 أقسام • تحميل سريع</span>
   </header>
 
-  <div class="tabs" role="tablist">
-    <button type="button" class="tab-btn active" data-tab="setupTab">1. إعداد التطبيق</button>
-    <button type="button" class="tab-btn" data-tab="webviewTab">2. WebView والصلاحيات</button>
-    <button type="button" class="tab-btn" data-tab="buildAiTab">3. البناء و AI</button>
-  </div>
-
-  <!-- TAB 1: APP SETUP -->
-  <section class="tab-panel active" id="setupTab">
+  <section class="tab-section active" id="tab-browser">
     <div class="card">
-      <div class="card-title">بيانات التطبيق والهوية</div>
-
-      <div class="two-col">
-        <div class="field-group">
-          <label for="appNameInput">اسم التطبيق (App Name)</label>
-          <input type="text" id="appNameInput" value="تطبيقي الجديد" />
-        </div>
-        <div class="field-group">
-          <label for="pkgNameInput">اسم الحزمة (Package Name)</label>
-          <input type="text" id="pkgNameInput" value="com.medo.builderapp" dir="ltr" />
-        </div>
+      <div class="row-actions">
+        <input type="url" id="browserUrlInput" placeholder="اكتب أو الصق رابط الفيديو أو الموقع هنا..." style="flex:1; min-width:180px;" />
+        <button class="blue-btn" id="browseGoBtn">ذهاب</button>
+        <button id="browserPasteBtn">📋 لصق</button>
       </div>
 
-      <div class="two-col">
-        <div class="field-group">
-          <label for="verNameInput">اسم الإصدار (Version Name)</label>
-          <input type="text" id="verNameInput" value="1.0.0" dir="ltr" />
-        </div>
-        <div class="field-group">
-          <label for="verCodeInput">رقم الإصدار (Version Code)</label>
-          <input type="text" id="verCodeInput" value="1" dir="ltr" />
-        </div>
+      <div class="row-actions">
+        <button class="green-btn" id="browserQuickDownloadBtn">⬇️ تحميل من الرابط الحالي</button>
+        <button id="openExternalBrowserBtn">↗️ فتح خارجياً</button>
       </div>
 
-      <div class="two-col">
-        <div class="field-group">
-          <label for="sourceTypeSelect">مصدر التطبيق</label>
-          <select id="sourceTypeSelect">
-            <option value="html_file" selected>ملف أو كود HTML (index.html)</option>
-            <option value="url">رابط موقع / صفحة ويب (URL)</option>
-          </select>
+      <div class="browser-frame-wrap">
+        <div class="browser-bar">
+          <span id="browserCurrentLabel">المتصفح الداخلي</span>
+          <span>اضغط زر التحميل الأخضر العائم في أي وقت</span>
         </div>
-        <div class="field-group">
-          <label for="orientationSelect">اتجاه الشاشة</label>
-          <select id="orientationSelect">
-            <option value="portrait" selected>رأسي (Portrait)</option>
-            <option value="landscape">أفقي (Landscape)</option>
-            <option value="sensor">تلقائي (Sensor)</option>
-          </select>
+        <iframe id="webFrame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+        <div class="browser-tip" id="browserTip">
+          اكتب رابط فيديو أو موقع واضغط «ذهاب» لعرضه هنا، أو اضغط مباشرة على زر التحميل الأخضر العائم (⬇️) بالأسفل ليسألك: عايز فيديو ولا صوت ويقترح عليك الجودات.
         </div>
-      </div>
-
-      <div class="field-group" id="iconFieldGroup">
-        <label>أيقونة التطبيق (اختيار صورة أو استخدام الحرف الأول)</label>
-        <div style="display:flex;flex-direction:column;gap:8px;background:#080e1a;border:1px solid var(--border);border-radius:12px;padding:10px;">
-          <div class="controls-row">
-            <label for="iconFileInput" class="btn-link info">🖼️ اختيار أيقونة</label>
-            <button type="button" class="danger" id="clearIconBtn">✕ إزالة الصورة</button>
-            <span id="pickedIconName" style="font-size:12px;color:#94a3b8;">أيقونة افتراضية</span>
-          </div>
-          <input type="file" id="iconFileInput" accept="image/*" style="width:100%;font-size:12px;color:#cbd5e1;background:#0f182b;padding:8px;border-radius:10px;border:1px dashed var(--border);" />
-        </div>
-      </div>
-
-      <div class="field-group" id="urlFieldGroup" style="display:none;">
-        <label for="webUrlInput">رابط الموقع / الصفحة (URL)</label>
-        <input type="text" id="webUrlInput" placeholder="https://example.com" dir="ltr" />
-      </div>
-
-      <div class="field-group" id="fileFieldGroup">
-        <label>ملف HTML أو لصق الكود مباشرة</label>
-        <div style="display:flex;flex-direction:column;gap:8px;background:#080e1a;border:1px solid var(--border);border-radius:12px;padding:10px;">
-          <div class="controls-row">
-            <label for="htmlFileInput" class="btn-link info">📄 اختيار ملف HTML</label>
-            <span id="pickedHtmlName" style="font-size:12px;color:#94a3b8;">لم يتم اختيار ملف بعد</span>
-          </div>
-          <input type="file" id="htmlFileInput" accept=".html,.htm,text/html,*/*" style="width:100%;font-size:12px;color:#cbd5e1;background:#0f182b;padding:8px;border-radius:10px;border:1px dashed var(--border);" />
-        </div>
-        <textarea id="directHtmlPaste" placeholder="أو ألصق كود HTML هنا مباشرة..." style="min-height:68px;margin-top:4px;"></textarea>
-      </div>
-
-      <div class="preview-box">
-        <div class="app-icon-badge" id="iconPreview">ت</div>
-        <div style="display:flex;flex-direction:column;gap:3px;min-width:0;flex:1;">
-          <div id="badgeAppName" style="font-size:14px;font-weight:800;">تطبيقي الجديد</div>
-          <div id="badgePkgName" style="font-size:11px;color:#7dd3fc;direction:ltr;text-align:right;">com.medo.builderapp • v1.0.0 (1)</div>
-          <div id="badgeSrcInfo" style="font-size:11px;color:#94a3b8;">المصدر: ملف/كود HTML</div>
-        </div>
-      </div>
-
-      <div class="controls-row" style="margin-top:4px;">
-        <button type="button" class="primary" id="createAppFromSetupBtn" style="flex:1;padding:12px 14px;font-size:13px;">🚀 إنشاء التطبيق وتوليد الملفات</button>
-        <button type="button" class="info" id="quickDlShellBtn">🌐 تحميل index-shell.html</button>
       </div>
     </div>
   </section>
 
-  <!-- TAB 2: WEBVIEW & PERMISSIONS -->
-  <section class="tab-panel" id="webviewTab">
+  <section class="tab-section" id="tab-download">
     <div class="card">
-      <div class="card-title">صلاحيات أندرويد المطلوبة</div>
-      <div class="chips-wrap">
-        <label class="chip"><input type="checkbox" class="perm-cb" value="INTERNET" checked /> إنترنت (INTERNET)</label>
-        <label class="chip"><input type="checkbox" class="perm-cb" value="ACCESS_NETWORK_STATE" checked /> حالة الشبكة</label>
-        <label class="chip"><input type="checkbox" class="perm-cb" value="RECORD_AUDIO" /> ميكروفون</label>
-        <label class="chip"><input type="checkbox" class="perm-cb" value="CAMERA" /> كاميرا</label>
-        <label class="chip"><input type="checkbox" class="perm-cb" value="READ_MEDIA_IMAGES" /> وسائط وملفات</label>
-        <label class="chip"><input type="checkbox" class="perm-cb" value="VIBRATE" /> اهتزاز</label>
+      <div>
+        <label for="linkInput">🔗 رابط الفيديو أو المصدر:</label>
+        <input type="url" id="linkInput" placeholder="الصق الرابط هنا..." />
+      </div>
+
+      <div class="row-actions">
+        <button class="green-btn" id="openQualitiesBtn">⬇️ اختيار فيديو أو صوت والجودة</button>
+        <button id="pasteLinkBtn">📋 لصق</button>
+      </div>
+
+      <div class="status-box" id="dlStatus">حط رابط في الخانة واضغط "اختيار فيديو أو صوت والجودة".</div>
+
+      <div class="formats-grid">
+        <div class="format-panel">
+          <h3 style="color:#22c55e;">🎬 جودات الفيديو</h3>
+          <div class="quality-list">
+            <div class="quality-opt" data-kind="video" data-q="1080p">
+              <span>فيديو Full HD (1080p)</span>
+              <strong>تحميل</strong>
+            </div>
+            <div class="quality-opt" data-kind="video" data-q="720p">
+              <span>فيديو HD (720p)</span>
+              <strong>تحميل</strong>
+            </div>
+            <div class="quality-opt" data-kind="video" data-q="480p">
+              <span>فيديو متوسط (480p)</span>
+              <strong>تحميل</strong>
+            </div>
+            <div class="quality-opt" data-kind="video" data-q="360p">
+              <span>فيديو خفيف (360p)</span>
+              <strong>تحميل</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="format-panel">
+          <h3 style="color:#38bdf8;">🎵 جودات الصوت</h3>
+          <div class="quality-list">
+            <div class="quality-opt" data-kind="audio" data-q="320kbps">
+              <span>صوت MP3 عالي (320kbps)</span>
+              <strong>تحميل</strong>
+            </div>
+            <div class="quality-opt" data-kind="audio" data-q="192kbps">
+              <span>صوت MP3 متوسط (192kbps)</span>
+              <strong>تحميل</strong>
+            </div>
+            <div class="quality-opt" data-kind="audio" data-q="128kbps">
+              <span>صوت MP3 قياسي (128kbps)</span>
+              <strong>تحميل</strong>
+            </div>
+            <div class="quality-opt" data-kind="audio" data-q="64kbps">
+              <span>صوت حجم صغير (64kbps)</span>
+              <strong>تحميل</strong>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
+  </section>
 
+  <section class="tab-section" id="tab-downloads">
     <div class="card">
-      <div class="card-title">سلوك الـ WebView والشاشة</div>
-      <div class="chips-wrap">
-        <label class="chip"><input type="checkbox" id="optJs" checked /> تفعيل JavaScript</label>
-        <label class="chip"><input type="checkbox" id="optDom" checked /> تفعيل DOM Storage</label>
-        <label class="chip"><input type="checkbox" id="optZoom" /> السماح بتكبير/تصغير الصفحة</label>
-        <label class="chip"><input type="checkbox" id="optFullscreen" /> وضع ملء الشاشة (Fullscreen)</label>
-        <label class="chip"><input type="checkbox" id="optSplash" checked /> شاشة بداية سريعة (Splash)</label>
-        <label class="chip"><input type="checkbox" id="optExternalLinks" checked /> فتح الروابط الخارجية خارج التطبيق</label>
+      <div class="row-actions">
+        <button class="danger-btn" id="clearDownloadsBtn">🗑️ مسح سجل التنزيلات</button>
       </div>
-      <div class="field-group">
-        <label for="splashDurationSelect">مدة شاشة البداية (Splash Screen)</label>
-        <select id="splashDurationSelect">
-          <option value="0">بدون تأخير (0ms)</option>
-          <option value="800">سريعة (800ms)</option>
-          <option value="1500" selected>متوسطة (1500ms)</option>
-          <option value="2500">طويلة (2500ms)</option>
+      <div class="list-stack" id="downloadsList"></div>
+    </div>
+  </section>
+
+  <section class="tab-section" id="tab-files">
+    <div class="card">
+      <input type="file" id="mgrFileInput" multiple style="display:none;" />
+      <div class="row-actions">
+        <button class="blue-btn" id="mgrAddBtn">➕ إضافة ملفات من الجهاز</button>
+        <button class="danger-btn" id="mgrClearBtn">🗑️ مسح الملفات</button>
+      </div>
+
+      <input type="search" id="mgrSearch" placeholder="🔍 ابحث باسم الملف..." />
+
+      <div class="filters" id="mgrFilters">
+        <button class="filter-chip active" data-cat="all">الكل</button>
+        <button class="filter-chip" data-cat="video">فيديو</button>
+        <button class="filter-chip" data-cat="audio">صوت</button>
+        <button class="filter-chip" data-cat="image">صور</button>
+        <button class="filter-chip" data-cat="other">أخرى</button>
+      </div>
+
+      <div class="list-stack" id="mgrFilesList"></div>
+    </div>
+  </section>
+
+  <section class="tab-section" id="tab-settings">
+    <div class="card">
+      <div class="setting-row">
+        <div>
+          <strong>جودة الفيديو المقترحة أولاً</strong>
+          <small>تظهر في مقدمة خيارات الفيديو</small>
+        </div>
+        <select id="defaultVideoQ" style="width:auto; min-width:110px;">
+          <option value="1080p">1080p</option>
+          <option value="720p" selected>720p</option>
+          <option value="480p">480p</option>
+          <option value="360p">360p</option>
         </select>
       </div>
+
+      <div class="setting-row">
+        <div>
+          <strong>جودة الصوت المقترحة أولاً</strong>
+          <small>تظهر في مقدمة خيارات الصوت</small>
+        </div>
+        <select id="defaultAudioQ" style="width:auto; min-width:115px;">
+          <option value="320kbps">320kbps</option>
+          <option value="192kbps" selected>192kbps</option>
+          <option value="128kbps">128kbps</option>
+          <option value="64kbps">64kbps</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <strong>الانتقال التلقائي للتنزيلات</strong>
+          <small>فتح قسم التنزيلات بعد اختيار الجودة</small>
+        </div>
+        <select id="autoOpenDownloads" style="width:auto; min-width:110px;">
+          <option value="yes" selected>نعم</option>
+          <option value="no">لا</option>
+        </select>
+      </div>
+
+      <button class="green-btn" id="saveSettingsBtn">💾 حفظ الإعدادات</button>
+      <div class="status-box" id="settingsStatus">الإعدادات محفوظة محلياً على جهازك.</div>
     </div>
   </section>
 
-  <!-- TAB 3: BUILD & AI -->
-  <section class="tab-panel" id="buildAiTab">
-    <div class="card">
-      <div class="card-title">توليد ملفات المشروع وسجل البناء</div>
-      <div class="controls-row">
-        <button type="button" class="primary" id="runBuildPrepBtn">🚀 تجهيز حزمة المشروع الآن</button>
-        <button type="button" class="info" id="dlJsonBtn">📥 تحميل config.json</button>
-        <button type="button" class="info" id="dlShellBtn">🌐 تحميل index-shell.html</button>
-        <button type="button" class="warn" id="dlCapacitorBtn">⚡ تحميل capacitor.config.json</button>
+  <button class="floating-dl-btn" id="floatingDownloadBtn" title="تحميل فيديو أو صوت">
+    <span>⬇️</span>
+    <span class="lbl">تحميل</span>
+  </button>
+
+  <div class="modal-backdrop" id="smartDlModal">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <strong style="font-size:14px; color:var(--green-bright);">⬇️ انت عايز فيديو ولا صوت؟</strong>
+        <button class="mini-btn" id="closeSmartDlModal">✖ إغلاق</button>
       </div>
 
-      <div class="log-box" id="buildLogBox">
-        <div>[جاهز] اضغط «تجهيز حزمة المشروع الآن» لتوليد ملفات الإعدادات ومراجعة التفاصيل.</div>
+      <div>
+        <label for="modalUrlInput">🔗 الرابط المحدد للتحميل:</label>
+        <input type="url" id="modalUrlInput" placeholder="الصق رابط الفيديو هنا..." />
       </div>
 
-      <pre id="configPreviewBox">{ "status": "ready" }</pre>
+      <div class="choice-cards">
+        <button class="choice-card video" id="modalChooseVideo">
+          <span style="font-size:22px;">🎬</span>
+          <span>عايز فيديو</span>
+          <small>يقترح عليك جودات الفيديو</small>
+        </button>
+        <button class="choice-card audio" id="modalChooseAudio">
+          <span style="font-size:22px;">🎵</span>
+          <span>عايز صوت</span>
+          <small>يقترح عليك جودات الصوت</small>
+        </button>
+      </div>
+
+      <div id="suggestedQualitiesWrap" style="display:none; flex-direction:column; gap:8px;">
+        <div id="suggestedQualitiesTitle" style="font-size:12px; font-weight:800; color:#fde68a;"></div>
+        <div class="quality-list" id="suggestedQualitiesList"></div>
+      </div>
+
+      <div class="status-box" id="modalDlFeedback" style="display:none;"></div>
     </div>
-
-    <div class="card">
-      <div class="card-title">مساعد AI المدمج</div>
-      <div class="field-group">
-        <label for="geminiKeyInput">مفتاح Gemini API (اختياري للرد المباشر)</label>
-        <input type="password" id="geminiKeyInput" placeholder="ألصق مفتاح AIza... هنا (اختياري)" dir="ltr" />
-      </div>
-      <div class="field-group">
-        <label for="aiPromptInput">اسأل مساعد AI عن خطوات البناء أو إصلاح خطأ أو تحسينات التطبيق</label>
-        <textarea id="aiPromptInput" placeholder="مثال: اكتب لي خطوات بناء التطبيق إلى APK أو حل مشكلة عدم فتح الملفات أو الكاميرا..."></textarea>
-      </div>
-      <div class="controls-row">
-        <button type="button" class="primary" id="askAiBtn">🤖 اسأل مساعد AI</button>
-        <button type="button" class="warn" id="autoPlanBtn">📋 توليد خطة بناء تلقائية</button>
-      </div>
-      <pre id="aiOutputBox">مساعد AI جاهز: استخدم «توليد خطة بناء تلقائية» أو اكتب سؤالك واضغط «اسأل مساعد AI».</pre>
-    </div>
-  </section>
-
-  <div class="controls-row">
-    <button type="button" class="primary" id="stickyCreateAppBtn" style="flex:1;">🚀 إنشاء التطبيق الآن</button>
-    <button type="button" class="info" id="stickyGoBuildTabBtn">⚙️ شاشة البناء و AI</button>
   </div>
-  <div class="status-bar" id="statusBar">جاهز. يمكنك التنقل بين التبويبات الثلاثة وتجهيز إعدادات مشروعك.</div>
+
+  <div class="modal-backdrop" id="mediaModal">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <strong id="mediaModalTitle" style="font-size:13px; color:var(--blue-bright);">معاينة</strong>
+        <button class="mini-btn" id="closeMediaModal">✖ إغلاق</button>
+      </div>
+      <div id="mediaModalBody"></div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav" aria-label="الأقسام الرئيسية">
+    <button class="nav-btn active" data-tab="tab-browser" data-title="🌐 المتصفح ومحمّل الجودات" data-sub="افتح أي رابط واضغط زر التحميل العائم لاختيار فيديو أو صوت">
+      <span class="ico">🌐</span>
+      <span>المتصفح</span>
+    </button>
+    <button class="nav-btn" data-tab="tab-download" data-title="📥 تحميل الروابط والجودات" data-sub="الصق الرابط واختر فيديو أو صوت بجودات متعددة">
+      <span class="ico">📥</span>
+      <span>التحميل</span>
+    </button>
+    <button class="nav-btn" data-tab="tab-downloads" data-title="⬇️ التنزيلات" data-sub="سجل طلبات التحميل وحفظ الملفات المتاحة">
+      <span class="ico">⬇️</span>
+      <span>التنزيلات</span>
+    </button>
+    <button class="nav-btn" data-tab="tab-files" data-title="🗂️ إدارة الملفات" data-sub="إدارة ومعاينة وحفظ وتسمية الملفات المحلية">
+      <span class="ico">🗂️</span>
+      <span>الملفات</span>
+    </button>
+    <button class="nav-btn" data-tab="tab-settings" data-title="⚙️ الإعدادات" data-sub="تخصيص الجودات الافتراضية وسلوك التطبيق">
+      <span class="ico">⚙️</span>
+      <span>الإعدادات</span>
+    </button>
+  </nav>
 
   <script>
-    (function () {
+    const DB_NAME = 'SuperMediaFileManagerDB_v2';
+    const STORE_NAME = 'files';
+
+    const headerTitle = document.getElementById('headerTitle');
+    const headerSub = document.getElementById('headerSub');
+    const tabSections = Array.from(document.querySelectorAll('.tab-section'));
+
+    const browserUrlInput = document.getElementById('browserUrlInput');
+    const browseGoBtn = document.getElementById('browseGoBtn');
+    const browserPasteBtn = document.getElementById('browserPasteBtn');
+    const browserQuickDownloadBtn = document.getElementById('browserQuickDownloadBtn');
+    const openExternalBrowserBtn = document.getElementById('openExternalBrowserBtn');
+    const webFrame = document.getElementById('webFrame');
+    const browserCurrentLabel = document.getElementById('browserCurrentLabel');
+    const browserTip = document.getElementById('browserTip');
+
+    const linkInput = document.getElementById('linkInput');
+    const openQualitiesBtn = document.getElementById('openQualitiesBtn');
+    const pasteLinkBtn = document.getElementById('pasteLinkBtn');
+    const dlStatus = document.getElementById('dlStatus');
+
+    const floatingDownloadBtn = document.getElementById('floatingDownloadBtn');
+    const smartDlModal = document.getElementById('smartDlModal');
+    const closeSmartDlModal = document.getElementById('closeSmartDlModal');
+    const modalUrlInput = document.getElementById('modalUrlInput');
+    const modalChooseVideo = document.getElementById('modalChooseVideo');
+    const modalChooseAudio = document.getElementById('modalChooseAudio');
+    const suggestedQualitiesWrap = document.getElementById('suggestedQualitiesWrap');
+    const suggestedQualitiesTitle = document.getElementById('suggestedQualitiesTitle');
+    const suggestedQualitiesList = document.getElementById('suggestedQualitiesList');
+    const modalDlFeedback = document.getElementById('modalDlFeedback');
+
+    const downloadsList = document.getElementById('downloadsList');
+    const clearDownloadsBtn = document.getElementById('clearDownloadsBtn');
+
+    const mgrFileInput = document.getElementById('mgrFileInput');
+    const mgrAddBtn = document.getElementById('mgrAddBtn');
+    const mgrClearBtn = document.getElementById('mgrClearBtn');
+    const mgrSearch = document.getElementById('mgrSearch');
+    const mgrFilters = document.getElementById('mgrFilters');
+    const mgrFilesList = document.getElementById('mgrFilesList');
+
+    const defaultVideoQ = document.getElementById('defaultVideoQ');
+    const defaultAudioQ = document.getElementById('defaultAudioQ');
+    const autoOpenDownloads = document.getElementById('autoOpenDownloads');
+    const saveSettingsBtn = document.getElementById('saveSettingsBtn');
+    const settingsStatus = document.getElementById('settingsStatus');
+
+    const mediaModal = document.getElementById('mediaModal');
+    const mediaModalTitle = document.getElementById('mediaModalTitle');
+    const mediaModalBody = document.getElementById('mediaModalBody');
+    const closeMediaModal = document.getElementById('closeMediaModal');
+
+    let db = null;
+    let mgrFiles = [];
+    let activeCat = 'all';
+    let modalUrl = null;
+    let downloadHistory = JSON.parse(localStorage.getItem('super_dl_history_v2') || '[]');
+
+    const savedCfg = JSON.parse(localStorage.getItem('super_app_cfg_v2') || '{}');
+    if (savedCfg.videoQ) defaultVideoQ.value = savedCfg.videoQ;
+    if (savedCfg.audioQ) defaultAudioQ.value = savedCfg.audioQ;
+    if (savedCfg.autoOpen) autoOpenDownloads.value = savedCfg.autoOpen;
+
+    function switchTab(tabId, titleText, subText) {
+      tabSections.forEach((sec) => sec.classList.toggle('active', sec.id === tabId));
+      Array.from(document.querySelectorAll('.nav-btn')).forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.tab === tabId);
+      });
+      if (titleText) headerTitle.textContent = titleText;
+      if (subText) headerSub.textContent = subText;
+    }
+
+    document.addEventListener('click', (e) => {
+      const nBtn = e.target.closest('.nav-btn');
+      if (nBtn) {
+        switchTab(nBtn.dataset.tab, nBtn.dataset.title, nBtn.dataset.sub);
+      }
+    });
+
+    function normalizeUrl(raw) {
+      const t = (raw || '').trim();
+      if (!t) return '';
+      if (/^https?:\/\//i.test(t)) return t;
+      return 'https://' + t;
+    }
+
+    function toEmbeddableUrl(url) {
       try {
-        document.addEventListener('gesturestart', function (e) { e.preventDefault(); }, { passive: false });
-        var lastTouch = 0;
-        document.addEventListener('touchend', function (e) {
-          var now = Date.now();
-          if (now - lastTouch <= 300) e.preventDefault();
-          lastTouch = now;
-        }, { passive: false });
+        const u = new URL(url);
+        if ((u.hostname.includes('youtube.com') || u.hostname.includes('youtu.be'))) {
+          let vid = '';
+          if (u.hostname.includes('youtu.be')) {
+            vid = u.pathname.replace('/', '').trim();
+          } else if (u.searchParams.get('v')) {
+            vid = u.searchParams.get('v').trim();
+          }
+          if (vid) return `https://www.youtube.com/embed/${vid}`;
+        }
       } catch (_) {}
+      return url;
+    }
 
-      var tabBtns = Array.prototype.slice.call(document.querySelectorAll('.tab-btn'));
-      var tabPanels = Array.prototype.slice.call(document.querySelectorAll('.tab-panel'));
+    function setDlStatus(msg, mode = '') {
+      dlStatus.textContent = msg;
+      dlStatus.className = 'status-box' + (mode ? ' ' + mode : '');
+    }
 
-      function openTabById(tabId) {
-        for (var i = 0; i < tabBtns.length; i++) {
-          var b = tabBtns[i];
-          if (b.getAttribute('data-tab') === tabId) {
-            b.classList.add('active');
-          } else {
-            b.classList.remove('active');
-          }
-        }
-        for (var j = 0; j < tabPanels.length; j++) {
-          var p = tabPanels[j];
-          if (p.id === tabId) {
-            p.classList.add('active');
-          } else {
-            p.classList.remove('active');
-          }
-        }
-        try { window.scrollTo(0, 0); } catch (_) {}
+    function renderDownloads() {
+      downloadsList.innerHTML = '';
+      if (!downloadHistory.length) {
+        downloadsList.innerHTML = '<div class="empty-box">لا توجد تنزيلات مسجلة بعد.<br/>اضغط زر التحميل الأخضر العائم واختر فيديو أو صوت والجودة.</div>';
+        return;
       }
+      downloadHistory.forEach((entry, idx) => {
+        const row = document.createElement('div');
+        row.className = 'item-row';
+        const kindLabel = entry.kind === 'audio' ? '🎵 صوت' : '🎬 فيديو';
+        row.innerHTML = `
+          <div class="item-meta">
+            <div class="item-title">${kindLabel} • ${entry.quality}</div>
+            <div class="item-sub">${entry.url}</div>
+          </div>
+          <div style="display:flex; gap:6px; flex-shrink:0;">
+            <button class="mini-btn blue-btn" data-save-mgr-idx="${idx}">للملفات</button>
+            <button class="mini-btn green-btn" data-open-idx="${idx}">فتح</button>
+            <button class="mini-btn danger-btn" data-del-idx="${idx}">حذف</button>
+          </div>
+        `;
+        downloadsList.appendChild(row);
+      });
+    }
 
-      for (var k = 0; k < tabBtns.length; k++) {
-        (function (btn) {
-          btn.addEventListener('click', function () {
-            openTabById(btn.getAttribute('data-tab'));
+    downloadsList.addEventListener('click', async (e) => {
+      const saveMgrBtn = e.target.closest('[data-save-mgr-idx]');
+      const openBtn = e.target.closest('[data-open-idx]');
+      const delBtn = e.target.closest('[data-del-idx]');
+      if (saveMgrBtn) {
+        const item = downloadHistory[Number(saveMgrBtn.dataset.saveMgrIdx)];
+        if (!item || !db) return;
+        const fileName = item.kind === 'audio' ? `audio-${item.quality}.mp3` : `video-${item.quality}.mp4`;
+        let blobToSave = null;
+        try {
+          const res = await fetch(item.url);
+          if (res.ok) {
+            const b = await res.blob();
+            if (!(b.type || '').toLowerCase().includes('text/html')) {
+              blobToSave = b;
+            }
+          }
+        } catch (_) {}
+        if (!blobToSave) {
+          blobToSave = new Blob([item.url], { type: 'text/plain;charset=utf-8' });
+        }
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        await new Promise((rDone, rErr) => {
+          const req = tx.objectStore(STORE_NAME).add({
+            name: fileName,
+            size: blobToSave.size,
+            type: blobToSave.type || 'application/octet-stream',
+            category: item.kind === 'audio' ? 'audio' : 'video',
+            addedAt: Date.now(),
+            blob: blobToSave
           });
-        })(tabBtns[k]);
+          req.onsuccess = () => rDone();
+          req.onerror = () => rErr(req.error);
+        });
+        await refreshMgrFiles();
+        switchTab('tab-files', '🗂️ إدارة الملفات', 'إدارة ومعاينة وحفظ وتسمية الملفات المحلية');
+        return;
       }
-
-      var appNameInput = document.getElementById('appNameInput');
-      var pkgNameInput = document.getElementById('pkgNameInput');
-      var verNameInput = document.getElementById('verNameInput');
-      var verCodeInput = document.getElementById('verCodeInput');
-      var sourceTypeSelect = document.getElementById('sourceTypeSelect');
-      var orientationSelect = document.getElementById('orientationSelect');
-      var webUrlInput = document.getElementById('webUrlInput');
-      var urlFieldGroup = document.getElementById('urlFieldGroup');
-      var fileFieldGroup = document.getElementById('fileFieldGroup');
-
-      var iconFileInput = document.getElementById('iconFileInput');
-      var clearIconBtn = document.getElementById('clearIconBtn');
-      var pickedIconName = document.getElementById('pickedIconName');
-      var iconPreview = document.getElementById('iconPreview');
-
-      var htmlFileInput = document.getElementById('htmlFileInput');
-      var pickedHtmlName = document.getElementById('pickedHtmlName');
-      var directHtmlPaste = document.getElementById('directHtmlPaste');
-
-      var badgeAppName = document.getElementById('badgeAppName');
-      var badgePkgName = document.getElementById('badgePkgName');
-      var badgeSrcInfo = document.getElementById('badgeSrcInfo');
-
-      var optJs = document.getElementById('optJs');
-      var optDom = document.getElementById('optDom');
-      var optZoom = document.getElementById('optZoom');
-      var optFullscreen = document.getElementById('optFullscreen');
-      var optSplash = document.getElementById('optSplash');
-      var optExternalLinks = document.getElementById('optExternalLinks');
-      var splashDurationSelect = document.getElementById('splashDurationSelect');
-
-      var runBuildPrepBtn = document.getElementById('runBuildPrepBtn');
-      var dlJsonBtn = document.getElementById('dlJsonBtn');
-      var dlShellBtn = document.getElementById('dlShellBtn');
-      var dlCapacitorBtn = document.getElementById('dlCapacitorBtn');
-      var buildLogBox = document.getElementById('buildLogBox');
-      var configPreviewBox = document.getElementById('configPreviewBox');
-
-      var createAppFromSetupBtn = document.getElementById('createAppFromSetupBtn');
-      var quickDlShellBtn = document.getElementById('quickDlShellBtn');
-      var stickyCreateAppBtn = document.getElementById('stickyCreateAppBtn');
-      var stickyGoBuildTabBtn = document.getElementById('stickyGoBuildTabBtn');
-
-      var geminiKeyInput = document.getElementById('geminiKeyInput');
-      var aiPromptInput = document.getElementById('aiPromptInput');
-      var askAiBtn = document.getElementById('askAiBtn');
-      var autoPlanBtn = document.getElementById('autoPlanBtn');
-      var aiOutputBox = document.getElementById('aiOutputBox');
-      var statusBar = document.getElementById('statusBar');
-
-      var loadedHtmlContent = '';
-      var iconDataUrl = '';
-      var selectedHtmlFileName = '';
-      var selectedIconFileName = '';
-
-      function setStatus(msg, ok) {
-        if (!statusBar) return;
-        statusBar.textContent = msg;
-        statusBar.className = 'status-bar' + (ok ? ' ok' : '');
-      }
-
-      function appendLog(line) {
-        if (!buildLogBox) return;
-        var div = document.createElement('div');
-        var time = new Date().toLocaleTimeString('ar-EG', { hour12: false });
-        div.textContent = '[' + time + '] ' + line;
-        buildLogBox.appendChild(div);
-        buildLogBox.scrollTop = buildLogBox.scrollHeight;
-      }
-
-      function getSelectedPermissions() {
-        var cbs = Array.prototype.slice.call(document.querySelectorAll('.perm-cb:checked'));
-        return cbs.map(function (el) { return el.value; });
-      }
-
-      function collectProjectConfig() {
-        var perms = getSelectedPermissions();
-        var pasted = directHtmlPaste ? directHtmlPaste.value : '';
-        var htmlSrc = loadedHtmlContent || pasted || '';
-        return {
-          appName: (appNameInput && appNameInput.value.trim()) || 'تطبيقي الجديد',
-          packageName: (pkgNameInput && pkgNameInput.value.trim()) || 'com.medo.builderapp',
-          versionName: (verNameInput && verNameInput.value.trim()) || '1.0.0',
-          versionCode: Number(verCodeInput && verCodeInput.value.trim()) || 1,
-          sourceType: (sourceTypeSelect && sourceTypeSelect.value) || 'html_file',
-          url: (webUrlInput && webUrlInput.value.trim()) || '',
-          orientation: (orientationSelect && orientationSelect.value) || 'portrait',
-          permissions: perms,
-          webview: {
-            javascriptEnabled: Boolean(optJs && optJs.checked),
-            domStorageEnabled: Boolean(optDom && optDom.checked),
-            zoomEnabled: Boolean(optZoom && optZoom.checked),
-            fullscreen: Boolean(optFullscreen && optFullscreen.checked),
-            splashScreen: Boolean(optSplash && optSplash.checked),
-            splashDurationMs: Number(splashDurationSelect && splashDurationSelect.value) || 0,
-            openExternalLinksOutside: Boolean(optExternalLinks && optExternalLinks.checked)
-          },
-          htmlFileName: selectedHtmlFileName || (htmlSrc.trim() ? 'index.html' : ''),
-          hasHtmlSource: Boolean(htmlSrc.trim() || selectedHtmlFileName),
-          htmlLength: htmlSrc.length,
-          iconFileName: selectedIconFileName || '',
-          hasCustomIcon: Boolean(iconDataUrl || selectedIconFileName),
-          updatedAt: new Date().toISOString()
-        };
-      }
-
-      function refreshPreview() {
-        var cfg = collectProjectConfig();
-        if (badgeAppName) badgeAppName.textContent = cfg.appName;
-        if (badgePkgName) badgePkgName.textContent = cfg.packageName + ' • v' + cfg.versionName + ' (' + cfg.versionCode + ')';
-
-        if (iconPreview) {
-          if (iconDataUrl) {
-            iconPreview.innerHTML = '<img src="' + iconDataUrl + '" alt="icon" />';
-          } else {
-            iconPreview.textContent = cfg.appName.trim().slice(0, 1) || '📱';
-          }
-        }
-        if (pickedIconName) {
-          pickedIconName.textContent = selectedIconFileName || (iconDataUrl ? 'أيقونة مخصصة' : 'أيقونة افتراضية');
-        }
-
-        if (cfg.sourceType === 'url') {
-          if (urlFieldGroup) urlFieldGroup.style.display = 'flex';
-          if (fileFieldGroup) fileFieldGroup.style.display = 'none';
-          if (badgeSrcInfo) badgeSrcInfo.textContent = 'المصدر: رابط (' + (cfg.url || 'غير محدد') + ')';
-        } else {
-          if (urlFieldGroup) urlFieldGroup.style.display = 'none';
-          if (fileFieldGroup) fileFieldGroup.style.display = 'flex';
-          var srcLabel = selectedHtmlFileName || ((loadedHtmlContent || (directHtmlPaste && directHtmlPaste.value) || '').trim() ? 'كود ملصوق مباشرة' : 'index.html');
-          if (badgeSrcInfo) badgeSrcInfo.textContent = 'المصدر: ملف/كود HTML (' + srcLabel + ')';
-        }
-
-        if (configPreviewBox) {
-          configPreviewBox.textContent = JSON.stringify(cfg, null, 2);
-        }
-      }
-
-      var watchInputs = [appNameInput, pkgNameInput, verNameInput, verCodeInput, sourceTypeSelect, orientationSelect, webUrlInput, optJs, optDom, optZoom, optFullscreen, optSplash, optExternalLinks, splashDurationSelect];
-      for (var m = 0; m < watchInputs.length; m++) {
-        if (watchInputs[m]) {
-          watchInputs[m].addEventListener('input', refreshPreview);
-          watchInputs[m].addEventListener('change', refreshPreview);
-        }
-      }
-      var permBoxes = Array.prototype.slice.call(document.querySelectorAll('.perm-cb'));
-      for (var pIdx = 0; pIdx < permBoxes.length; pIdx++) {
-        permBoxes[pIdx].addEventListener('change', refreshPreview);
-      }
-
-      function handleIconChange() {
-        var f = iconFileInput && iconFileInput.files && iconFileInput.files[0];
-        if (!f) return;
-        selectedIconFileName = f.name || 'icon.png';
-        if (pickedIconName) pickedIconName.textContent = selectedIconFileName;
-        refreshPreview();
-        setStatus('تم اختيار الأيقونة: ' + selectedIconFileName, true);
+      if (openBtn) {
+        const item = downloadHistory[Number(openBtn.dataset.openIdx)];
+        if (!item) return;
         try {
-          var reader = new FileReader();
-          reader.onload = function () {
-            iconDataUrl = String(reader.result || '');
-            refreshPreview();
-          };
-          reader.readAsDataURL(f);
-        } catch (_) {}
-      }
-
-      if (iconFileInput) {
-        iconFileInput.addEventListener('change', handleIconChange);
-        iconFileInput.addEventListener('input', handleIconChange);
-      }
-
-      if (clearIconBtn) {
-        clearIconBtn.addEventListener('click', function () {
-          iconDataUrl = '';
-          selectedIconFileName = '';
-          if (iconFileInput) iconFileInput.value = '';
-          if (pickedIconName) pickedIconName.textContent = 'أيقونة افتراضية';
-          refreshPreview();
-          setStatus('تمت إزالة صورة الأيقونة.', true);
-        });
-      }
-
-      function handleHtmlChange() {
-        var f = htmlFileInput && htmlFileInput.files && htmlFileInput.files[0];
-        if (!f) return;
-        selectedHtmlFileName = f.name || 'index.html';
-        if (pickedHtmlName) pickedHtmlName.textContent = selectedHtmlFileName;
-        refreshPreview();
-        setStatus('تم اختيار الملف: ' + selectedHtmlFileName, true);
-        try {
-          var reader = new FileReader();
-          reader.onload = function () {
-            var txt = String(reader.result || '');
-            if (txt) {
-              loadedHtmlContent = txt;
-              if (directHtmlPaste) directHtmlPaste.value = txt;
-              refreshPreview();
-            }
-          };
-          reader.readAsText(f);
-        } catch (_) {}
-      }
-
-      if (htmlFileInput) {
-        htmlFileInput.addEventListener('change', handleHtmlChange);
-        htmlFileInput.addEventListener('input', handleHtmlChange);
-      }
-
-      if (directHtmlPaste) {
-        directHtmlPaste.addEventListener('input', function () {
-          loadedHtmlContent = directHtmlPaste.value;
-          if (pickedHtmlName) {
-            pickedHtmlName.textContent = loadedHtmlContent.trim()
-              ? (selectedHtmlFileName || 'كود ملصوق مباشرة')
-              : (selectedHtmlFileName || 'لم يتم اختيار ملف بعد');
-          }
-          refreshPreview();
-        });
-      }
-
-      function buildShellHtml(cfg) {
-        var target = cfg.sourceType === 'url' ? (cfg.url || 'https://example.com') : (cfg.htmlFileName ? ('./' + cfg.htmlFileName) : './index.html');
-        var zoomMeta = cfg.webview.zoomEnabled
-          ? 'width=device-width, initial-scale=1.0'
-          : 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no';
-        return '<!DOCTYPE html>\n<html lang="ar" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="' + zoomMeta + '" />\n  <title>' + cfg.appName + '</title>\n  <style>html,body,iframe{margin:0;padding:0;width:100%;height:100%;border:0;background:#070d19;}</style>\n</head>\n<body>\n  <iframe src="' + target + '" allow="microphone; camera; autoplay"></iframe>\n</body>\n</html>';
-      }
-
-      function buildCapacitorJson(cfg) {
-        return JSON.stringify({
-          appId: cfg.packageName,
-          appName: cfg.appName,
-          webDir: 'www',
-          server: { androidScheme: 'https' }
-        }, null, 2);
-      }
-
-      function triggerDownload(filename, content, mime) {
-        try {
-          var blob = new Blob([content], { type: (mime || 'application/json') + ';charset=utf-8' });
-          var url = URL.createObjectURL(blob);
-          var a = document.createElement('a');
-          a.href = url;
-          a.download = filename;
-          a.style.display = 'none';
-          document.body.appendChild(a);
-          a.click();
-          setTimeout(function () {
-            try {
-              if (a.parentNode) a.parentNode.removeChild(a);
-              URL.revokeObjectURL(url);
-            } catch (_) {}
-          }, 1200);
-        } catch (_) {}
-      }
-
-      function runBuildPrep() {
-        var cfg = collectProjectConfig();
-        if (buildLogBox) buildLogBox.innerHTML = '';
-        appendLog('بدء تجهيز المشروع: ' + cfg.appName + ' (' + cfg.packageName + ')');
-        appendLog('الإصدار: ' + cfg.versionName + ' (' + cfg.versionCode + ') | الاتجاه: ' + cfg.orientation);
-        appendLog('الملف/المصدر: ' + (cfg.sourceType === 'url' ? (cfg.url || 'رابط URL') : (cfg.htmlFileName || 'ملف HTML')));
-        appendLog('الصلاحيات: ' + (cfg.permissions.join(', ') || 'لا توجد'));
-        appendLog('إعدادات WebView: JS=' + cfg.webview.javascriptEnabled + ', DOM=' + cfg.webview.domStorageEnabled + ', Splash=' + cfg.webview.splashScreen);
-        appendLog('تم تجهيز ملفات الإعداد والغلاف بنجاح.');
-        refreshPreview();
-        setStatus('تم تجهيز حزمة «' + cfg.appName + '» وتوليد ملفات الإعدادات بنجاح.', true);
-        return cfg;
-      }
-
-      function doCreateApp(switchToBuild) {
-        var cfg = runBuildPrep();
-        var jsonStr = JSON.stringify(cfg, null, 2);
-        var shellStr = buildShellHtml(cfg);
-        if (configPreviewBox) {
-          configPreviewBox.textContent = jsonStr + '\n\n--- index-shell.html ---\n' + shellStr;
-        }
-        triggerDownload('html-to-apk-config.json', jsonStr, 'application/json');
-        triggerDownload('index-shell.html', shellStr, 'text/html');
-        appendLog('تم توليد ملفات الغلاف والإعدادات (index-shell.html و html-to-apk-config.json).');
-        if (switchToBuild) {
-          openTabById('buildAiTab');
-        }
-        setStatus('تم إنشاء حزمة «' + cfg.appName + '» وتوليد الملفات. راجع سجل البناء وتبويب البناء و AI.', true);
-      }
-
-      if (createAppFromSetupBtn) {
-        createAppFromSetupBtn.addEventListener('click', function () { doCreateApp(true); });
-      }
-      if (stickyCreateAppBtn) {
-        stickyCreateAppBtn.addEventListener('click', function () { doCreateApp(true); });
-      }
-      if (stickyGoBuildTabBtn) {
-        stickyGoBuildTabBtn.addEventListener('click', function () {
-          openTabById('buildAiTab');
-          setStatus('تم فتح تبويب البناء و AI.', true);
-        });
-      }
-      if (quickDlShellBtn) {
-        quickDlShellBtn.addEventListener('click', function () {
-          var cfg = collectProjectConfig();
-          var shellStr = buildShellHtml(cfg);
-          triggerDownload('index-shell.html', shellStr, 'text/html');
-          if (configPreviewBox) configPreviewBox.textContent = shellStr;
-          appendLog('تم توليد index-shell.html');
-          setStatus('تم توليد ملف الغلاف index-shell.html.', true);
-        });
-      }
-      if (runBuildPrepBtn) {
-        runBuildPrepBtn.addEventListener('click', function () { runBuildPrep(); });
-      }
-      if (dlJsonBtn) {
-        dlJsonBtn.addEventListener('click', function () {
-          var cfg = collectProjectConfig();
-          var jsonStr = JSON.stringify(cfg, null, 2);
-          triggerDownload('html-to-apk-config.json', jsonStr, 'application/json');
-          if (configPreviewBox) configPreviewBox.textContent = jsonStr;
-          appendLog('تم توليد html-to-apk-config.json');
-          setStatus('تم توليد ملف إعدادات المشروع.', true);
-        });
-      }
-      if (dlShellBtn) {
-        dlShellBtn.addEventListener('click', function () {
-          var cfg = collectProjectConfig();
-          var shellStr = buildShellHtml(cfg);
-          triggerDownload('index-shell.html', shellStr, 'text/html');
-          if (configPreviewBox) configPreviewBox.textContent = shellStr;
-          appendLog('تم توليد index-shell.html');
-          setStatus('تم توليد ملف الغلاف index-shell.html.', true);
-        });
-      }
-      if (dlCapacitorBtn) {
-        dlCapacitorBtn.addEventListener('click', function () {
-          var cfg = collectProjectConfig();
-          var capStr = buildCapacitorJson(cfg);
-          triggerDownload('capacitor.config.json', capStr, 'application/json');
-          if (configPreviewBox) configPreviewBox.textContent = capStr;
-          appendLog('تم توليد capacitor.config.json');
-          setStatus('تم توليد capacitor.config.json.', true);
-        });
-      }
-
-      function buildLocalPlan(q) {
-        var cfg = collectProjectConfig();
-        var lines = [
-          '=== خطة بناء التطبيق (' + cfg.appName + ') ===',
-          '• اسم الحزمة: ' + cfg.packageName + ' | الإصدار: ' + cfg.versionName + ' (' + cfg.versionCode + ')',
-          '• المصدر: ' + (cfg.sourceType === 'url' ? (cfg.url || 'رابط URL') : (cfg.htmlFileName || 'ملف/كود HTML')),
-          '• الصلاحيات: ' + (cfg.permissions.join(', ') || 'لا توجد'),
-          '• خطوات التجميع: بعد تحميل ملفات المشروع والإعدادات، ضع ملفات الويب داخل مجلد المشروع ثم نفّذ البناء والتوقيع عبر بيئة أندرويد (Gradle / Capacitor / Android Studio) لإخراج ملف APK.'
-        ];
-        if (q) lines.push('• سؤالك: "' + q + '"');
-        return lines.join('\n\n');
-      }
-
-      if (autoPlanBtn) {
-        autoPlanBtn.addEventListener('click', function () {
-          var q = aiPromptInput ? aiPromptInput.value.trim() : '';
-          if (aiOutputBox) aiOutputBox.textContent = buildLocalPlan(q);
-          setStatus('تم توليد خطة البناء التلقائية.', true);
-        });
-      }
-
-      if (askAiBtn) {
-        askAiBtn.addEventListener('click', function () {
-          var question = (aiPromptInput && aiPromptInput.value.trim()) || 'اشرح لي خطوات تحويل هذا المشروع إلى APK وتفادي مشاكل WebView';
-          var apiKey = geminiKeyInput ? geminiKeyInput.value.trim() : '';
-          if (!apiKey) {
-            if (aiOutputBox) {
-              aiOutputBox.textContent = buildLocalPlan(question) + '\n\n(أدخل مفتاح Gemini API للحصول على رد مباشر من AI).';
-            }
-            setStatus('تم عرض الرد المحلي المساعد.', true);
+          const res = await fetch(item.url);
+          if (!res.ok) throw new Error('HTTP');
+          const ct = (res.headers.get('content-type') || '').toLowerCase();
+          if (ct.includes('text/html')) {
+            window.open(item.url, '_blank', 'noopener,noreferrer');
             return;
           }
+          const blob = await res.blob();
+          const bUrl = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = bUrl;
+          a.download = item.kind === 'audio' ? `audio-${item.quality}.mp3` : `video-${item.quality}.mp4`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(bUrl), 1500);
+        } catch (_) {
+          window.open(item.url, '_blank', 'noopener,noreferrer');
+        }
+      }
+      if (delBtn) {
+        const i = Number(delBtn.dataset.delIdx);
+        downloadHistory.splice(i, 1);
+        localStorage.setItem('super_dl_history_v2', JSON.stringify(downloadHistory));
+        renderDownloads();
+      }
+    });
 
-          askAiBtn.disabled = true;
-          if (aiOutputBox) aiOutputBox.textContent = 'جاري التواصل مع مساعد AI...';
-          var cfg = collectProjectConfig();
-          var promptText = [
-            'أنت مساعد تقني عملي لمطوّر تطبيقات يشرح بالعربية الواضحة والعملية.',
-            'بيانات المشروع: ' + JSON.stringify(cfg),
-            'سؤال المستخدم: ' + question
-          ].join('\n');
+    clearDownloadsBtn.addEventListener('click', () => {
+      downloadHistory = [];
+      localStorage.setItem('super_dl_history_v2', '[]');
+      renderDownloads();
+    });
 
-          fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(apiKey), {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
-          })
-            .then(function (resp) { return resp.json(); })
-            .then(function (data) {
-              var reply = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
-              if (aiOutputBox) aiOutputBox.textContent = reply || 'تم استلام الرد ولكن لم يظهر نص واضح.';
-              setStatus('تم استلام رد مساعد AI بنجاح.', true);
-            })
-            .catch(function () {
-              if (aiOutputBox) {
-                aiOutputBox.textContent = buildLocalPlan(question) + '\n\nتعذر الاتصال المباشر بواجهة AI الآن.';
-              }
-              setStatus('تعذر الاتصال المباشر بواجهة AI؛ تم عرض الخطة البديلة.');
-            })
-            .finally(function () {
-              askAiBtn.disabled = false;
-            });
-        });
+    async function executeDownloadRequest(rawUrl, kind, quality, fromModal = false) {
+      const url = normalizeUrl(rawUrl);
+      if (!url) {
+        const errMsg = 'حط رابط الفيديو الأول قبل اختيار الجودة.';
+        if (fromModal) {
+          modalDlFeedback.style.display = 'block';
+          modalDlFeedback.className = 'status-box err';
+          modalDlFeedback.textContent = errMsg;
+        } else {
+          setDlStatus(errMsg, 'err');
+        }
+        return;
       }
 
-      refreshPreview();
+      linkInput.value = url;
+      browserUrlInput.value = url;
+      modalUrlInput.value = url;
+
+      const record = { url, kind, quality, createdAt: Date.now() };
+      downloadHistory = [record, ...downloadHistory].slice(0, 20);
+      localStorage.setItem('super_dl_history_v2', JSON.stringify(downloadHistory));
+      renderDownloads();
+
+      const kindText = kind === 'audio' ? 'صوت' : 'فيديو';
+      const pendingMsg = `تم اختيار (${kindText} — جودة ${quality}) وتسجيله في التنزيلات. جاري فحص الرابط...`;
+      if (fromModal) {
+        modalDlFeedback.style.display = 'block';
+        modalDlFeedback.className = 'status-box ok';
+        modalDlFeedback.textContent = pendingMsg;
+      }
+      setDlStatus(pendingMsg, 'ok');
+
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP');
+        const ct = (res.headers.get('content-type') || '').toLowerCase();
+        if (ct.includes('text/html')) {
+          const webMsg = `تم حفظ طلب (${kindText} • ${quality}) في قسم التنزيلات (الرابط صفحة موقع وليس ملفاً مباشراً فتم منع تنزيل HTML).`;
+          if (fromModal) {
+            modalDlFeedback.className = 'status-box err';
+            modalDlFeedback.textContent = webMsg;
+          }
+          setDlStatus(webMsg, 'err');
+        } else {
+          const blob = await res.blob();
+          const fileName = kind === 'audio' ? `audio-${quality}.mp3` : `video-${quality}.mp4`;
+          const mimeType = kind === 'audio' ? (blob.type || 'audio/mpeg') : (blob.type || 'video/mp4');
+          const typedBlob = new Blob([blob], { type: mimeType });
+          if (db) {
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            await new Promise((rDone, rErr) => {
+              const req = tx.objectStore(STORE_NAME).add({
+                name: fileName,
+                size: typedBlob.size,
+                type: mimeType,
+                category: kind === 'audio' ? 'audio' : 'video',
+                addedAt: Date.now(),
+                blob: typedBlob
+              });
+              req.onsuccess = () => rDone();
+              req.onerror = () => rErr(req.error);
+            });
+            await refreshMgrFiles();
+          }
+          const bUrl = URL.createObjectURL(typedBlob);
+          const a = document.createElement('a');
+          a.href = bUrl;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(bUrl), 1500);
+          const doneMsg = `تم حفظ ملف (${kindText} • ${quality}) داخل قسم «الملفات» وبدء تحميله!`;
+          if (fromModal) {
+            modalDlFeedback.className = 'status-box ok';
+            modalDlFeedback.textContent = doneMsg;
+          }
+          setDlStatus(doneMsg, 'ok');
+        }
+      } catch (_) {
+        const savedMsg = `تم تسجيل طلب (${kindText} • ${quality}) في التنزيلات (المصدر الخارجي يمنع التحميل المباشر من المتصفح، أو يمكنك إضافة ملف الصوت مباشرة من «إضافة ملفات من الجهاز» داخل الملفات).`;
+        if (fromModal) {
+          modalDlFeedback.className = 'status-box err';
+          modalDlFeedback.textContent = savedMsg;
+        }
+        setDlStatus(savedMsg, 'err');
+      }
+
+      if (autoOpenDownloads.value === 'yes') {
+        setTimeout(() => {
+          smartDlModal.classList.remove('show');
+          switchTab('tab-downloads', '⬇️ التنزيلات', 'سجل طلبات التحميل وحفظ الملفات المتاحة');
+        }, 650);
+      }
+    }
+
+    function openSmartDownloadDialog(prefillUrl = '') {
+      const candidate = normalizeUrl(prefillUrl || browserUrlInput.value || linkInput.value);
+      modalUrlInput.value = candidate;
+      suggestedQualitiesWrap.style.display = 'none';
+      suggestedQualitiesList.innerHTML = '';
+      modalDlFeedback.style.display = 'none';
+      smartDlModal.classList.add('show');
+    }
+
+    function showModalQualities(kind) {
+      suggestedQualitiesWrap.style.display = 'flex';
+      suggestedQualitiesList.innerHTML = '';
+
+      if (kind === 'video') {
+        suggestedQualitiesTitle.textContent = '🎬 اختر جودة الفيديو المقترحة:';
+        const videoQualities = [
+          { q: '1080p', label: 'فيديو Full HD (1080p) — أعلى وضوح' },
+          { q: '720p', label: 'فيديو HD (720p) — جودة ممتازة' },
+          { q: '480p', label: 'فيديو (480p) — جودة متوسطة' },
+          { q: '360p', label: 'فيديو (360p) — توفير البيانات' }
+        ];
+        videoQualities.forEach((item) => {
+          const row = document.createElement('div');
+          row.className = 'quality-opt';
+          const isDef = item.q === defaultVideoQ.value ? ' ⭐' : '';
+          row.innerHTML = `<span>${item.label}${isDef}</span><strong>تحميل</strong>`;
+          row.addEventListener('click', () => executeDownloadRequest(modalUrlInput.value, 'video', item.q, true));
+          suggestedQualitiesList.appendChild(row);
+        });
+      } else {
+        suggestedQualitiesTitle.textContent = '🎵 اختر جودة الصوت المقترحة:';
+        const audioQualities = [
+          { q: '320kbps', label: 'صوت MP3 نقي جداً (320kbps)' },
+          { q: '192kbps', label: 'صوت MP3 عالي (192kbps)' },
+          { q: '128kbps', label: 'صوت MP3 قياسي (128kbps)' },
+          { q: '64kbps', label: 'صوت MP3 خفيف (64kbps)' }
+        ];
+        audioQualities.forEach((item) => {
+          const row = document.createElement('div');
+          row.className = 'quality-opt';
+          const isDef = item.q === defaultAudioQ.value ? ' ⭐' : '';
+          row.innerHTML = `<span>${item.label}${isDef}</span><strong>تحميل</strong>`;
+          row.addEventListener('click', () => executeDownloadRequest(modalUrlInput.value, 'audio', item.q, true));
+          suggestedQualitiesList.appendChild(row);
+        });
+      }
+    }
+
+    floatingDownloadBtn.addEventListener('click', () => openSmartDownloadDialog());
+    browserQuickDownloadBtn.addEventListener('click', () => openSmartDownloadDialog(browserUrlInput.value));
+    openQualitiesBtn.addEventListener('click', () => openSmartDownloadDialog(linkInput.value));
+
+    modalChooseVideo.addEventListener('click', () => showModalQualities('video'));
+    modalChooseAudio.addEventListener('click', () => showModalQualities('audio'));
+    closeSmartDlModal.addEventListener('click', () => smartDlModal.classList.remove('show'));
+    smartDlModal.addEventListener('click', (e) => {
+      if (e.target === smartDlModal) smartDlModal.classList.remove('show');
+    });
+
+    document.querySelectorAll('#tab-download .quality-opt').forEach((opt) => {
+      opt.addEventListener('click', () => {
+        executeDownloadRequest(linkInput.value, opt.dataset.kind, opt.dataset.q, false);
+      });
+    });
+
+    browseGoBtn.addEventListener('click', () => {
+      const target = normalizeUrl(browserUrlInput.value);
+      if (!target) return;
+      browserUrlInput.value = target;
+      linkInput.value = target;
+      browserCurrentLabel.textContent = target;
+      browserTip.style.display = 'none';
+      webFrame.src = toEmbeddableUrl(target);
+    });
+
+    browserPasteBtn.addEventListener('click', async () => {
+      try {
+        const txt = await navigator.clipboard.readText();
+        if (txt) {
+          browserUrlInput.value = txt.trim();
+          linkInput.value = txt.trim();
+        }
+      } catch (_) {}
+    });
+
+    pasteLinkBtn.addEventListener('click', async () => {
+      try {
+        const txt = await navigator.clipboard.readText();
+        if (txt) {
+          linkInput.value = txt.trim();
+          browserUrlInput.value = txt.trim();
+          setDlStatus('تم لصق الرابط. اضغط الزر الأخضر لاختيار فيديو أو صوت.', 'ok');
+        }
+      } catch (_) {
+        setDlStatus('الصق الرابط مباشرة في الخانة.', 'err');
+      }
+    });
+
+    openExternalBrowserBtn.addEventListener('click', () => {
+      const chosen = normalizeUrl(browserUrlInput.value);
+      if (!chosen) return;
+      window.open(chosen, '_blank', 'noopener,noreferrer');
+    });
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const d = e.target.result;
+          if (!d.objectStoreNames.contains(STORE_NAME)) {
+            d.createObjectStore(STORE_NAME, { keyPath: 'id', autoIncrement: true });
+          }
+        };
+        req.onsuccess = (e) => resolve(e.target.result);
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function detectCat(name, type) {
+      const n = (name || '').toLowerCase();
+      const t = (type || '').toLowerCase();
+      if (t.startsWith('video/') || /\.(mp4|mov|mkv|webm|avi|3gp)$/.test(n)) return 'video';
+      if (t.startsWith('audio/') || /\.(mp3|wav|ogg|m4a|aac)$/.test(n)) return 'audio';
+      if (t.startsWith('image/') || /\.(jpg|jpeg|png|gif|webp)$/.test(n)) return 'image';
+      return 'other';
+    }
+
+    function fmtSize(b) {
+      if (!b) return '0 بايت';
+      const u = ['بايت', 'كيلوبايت', 'ميجابايت', 'جيجابايت'];
+      let i = 0;
+      let v = b;
+      while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
+      return `${v.toFixed(i === 0 ? 0 : 2)} ${u[i]}`;
+    }
+
+    async function refreshMgrFiles() {
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      const req = tx.objectStore(STORE_NAME).getAll();
+      mgrFiles = await new Promise((res, rej) => {
+        req.onsuccess = () => res((req.result || []).sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0)));
+        req.onerror = () => rej(req.error);
+      });
+      renderMgrFiles();
+    }
+
+    function renderMgrFiles() {
+      const q = (mgrSearch.value || '').trim().toLowerCase();
+      const list = mgrFiles.filter((f) => {
+        const okCat = activeCat === 'all' || f.category === activeCat;
+        const okQ = !q || (f.name || '').toLowerCase().includes(q);
+        return okCat && okQ;
+      });
+      mgrFilesList.innerHTML = '';
+      if (!list.length) {
+        mgrFilesList.innerHTML = '<div class="empty-box">لا توجد ملفات في هذا القسم حالياً.<br/>اضغط «إضافة ملفات من الجهاز» لإضافة ملفات.</div>';
+        return;
+      }
+      list.forEach((f) => {
+        const row = document.createElement('div');
+        row.className = 'item-row';
+        row.innerHTML = `
+          <div class="item-meta">
+            <div class="item-title">${f.name}</div>
+            <div class="item-sub">${fmtSize(f.size)} • ${f.category}</div>
+          </div>
+          <div style="display:flex; gap:5px; flex-shrink:0;">
+            <button class="mini-btn" data-view-id="${f.id}">معاينة</button>
+            <button class="mini-btn green-btn" data-save-id="${f.id}">حفظ</button>
+            <button class="mini-btn danger-btn" data-rm-id="${f.id}">حذف</button>
+          </div>
+        `;
+        mgrFilesList.appendChild(row);
+      });
+    }
+
+    mgrAddBtn.addEventListener('click', () => {
+      mgrFileInput.value = '';
+      mgrFileInput.click();
+    });
+
+    mgrFileInput.addEventListener('change', async () => {
+      const chosen = Array.from(mgrFileInput.files || []);
+      if (!chosen.length) return;
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      const store = tx.objectStore(STORE_NAME);
+      for (const f of chosen) {
+        await new Promise((res, rej) => {
+          const r = store.add({
+            name: f.name,
+            size: f.size,
+            type: f.type || 'application/octet-stream',
+            category: detectCat(f.name, f.type),
+            addedAt: Date.now(),
+            blob: f
+          });
+          r.onsuccess = () => res();
+          r.onerror = () => rej(r.error);
+        });
+      }
+      await refreshMgrFiles();
+    });
+
+    mgrClearBtn.addEventListener('click', async () => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      await new Promise((res) => {
+        const r = tx.objectStore(STORE_NAME).clear();
+        r.onsuccess = () => res();
+      });
+      await refreshMgrFiles();
+    });
+
+    mgrSearch.addEventListener('input', renderMgrFiles);
+
+    mgrFilters.addEventListener('click', (e) => {
+      const chip = e.target.closest('.filter-chip');
+      if (!chip) return;
+      activeCat = chip.dataset.cat;
+      mgrFilters.querySelectorAll('.filter-chip').forEach((c) => c.classList.remove('active'));
+      chip.classList.add('active');
+      renderMgrFiles();
+    });
+
+    mgrFilesList.addEventListener('click', async (e) => {
+      const vBtn = e.target.closest('[data-view-id]');
+      const sBtn = e.target.closest('[data-save-id]');
+      const rBtn = e.target.closest('[data-rm-id]');
+
+      if (vBtn) {
+        const item = mgrFiles.find((x) => x.id === Number(vBtn.dataset.viewId));
+        if (!item) return;
+        if (modalUrl) URL.revokeObjectURL(modalUrl);
+        modalUrl = URL.createObjectURL(item.blob);
+        mediaModalTitle.textContent = item.name;
+        mediaModalBody.innerHTML = '';
+        if (item.category === 'video') {
+          mediaModalBody.innerHTML = `<video src="${modalUrl}" controls playsinline class="modal-media"></video>`;
+        } else if (item.category === 'audio') {
+          mediaModalBody.innerHTML = `<audio src="${modalUrl}" controls style="width:100%;"></audio>`;
+        } else if (item.category === 'image') {
+          mediaModalBody.innerHTML = `<img src="${modalUrl}" alt="${item.name}" class="modal-media" />`;
+        } else {
+          mediaModalBody.innerHTML = `<div class="empty-box">${item.name} (${fmtSize(item.size)})</div>`;
+        }
+        mediaModal.classList.add('show');
+      }
+
+      if (sBtn) {
+        const item = mgrFiles.find((x) => x.id === Number(sBtn.dataset.saveId));
+        if (!item) return;
+        const u = URL.createObjectURL(item.blob);
+        const a = document.createElement('a');
+        a.href = u;
+        a.download = item.name;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(u), 1500);
+      }
+
+      if (rBtn) {
+        const id = Number(rBtn.dataset.rmId);
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        await new Promise((res) => {
+          const r = tx.objectStore(STORE_NAME).delete(id);
+          r.onsuccess = () => res();
+        });
+        await refreshMgrFiles();
+      }
+    });
+
+    closeMediaModal.addEventListener('click', () => {
+      mediaModal.classList.remove('show');
+      mediaModalBody.innerHTML = '';
+      if (modalUrl) {
+        URL.revokeObjectURL(modalUrl);
+        modalUrl = null;
+      }
+    });
+
+    saveSettingsBtn.addEventListener('click', () => {
+      localStorage.setItem('super_app_cfg_v2', JSON.stringify({
+        videoQ: defaultVideoQ.value,
+        audioQ: defaultAudioQ.value,
+        autoOpen: autoOpenDownloads.value
+      }));
+      settingsStatus.textContent = `تم حفظ الإعدادات: فيديو ${defaultVideoQ.value} • صوت ${defaultAudioQ.value}.`;
+      settingsStatus.className = 'status-box ok';
+    });
+
+    (async () => {
+      renderDownloads();
+      try {
+        db = await openDB();
+        await refreshMgrFiles();
+      } catch (_) {}
     })();
   </script>
 </body>
