@@ -1,6 +1,6 @@
 {
-  "appId": "com.mpdo.app",
-  "appName": "متصفح",
+  "appId": "com.mqdo.app",
+  "appName": "منصه فرينسيسكان",
   "webDir": "www",
   "server": {
     "androidScheme": "https"
