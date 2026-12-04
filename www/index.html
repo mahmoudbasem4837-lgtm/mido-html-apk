@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>HTML to APK Builder + AI</title>
+  <title>HTML TO APK — URL / HTML / ZIP</title>
   <style>
     :root {
       --bg: #070d19;
@@ -14,6 +14,7 @@
       --accent-dark: #15803d;
       --blue: #38bdf8;
       --amber: #f59e0b;
+      --purple: #a855f7;
       --danger: #ef4444;
       --text: #f8fafc;
       --muted: #94a3b8;
@@ -38,53 +39,54 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
-      padding-bottom: 24px;
+      padding-bottom: 28px;
     }
     header {
-      background: linear-gradient(135deg, #112242, #091120);
+      background: linear-gradient(135deg, #0f2942, #091120);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 12px 14px;
+      padding: 13px 15px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
     }
-    header h1 { font-size: 16px; font-weight: 800; color: #4ade80; }
-    header p { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .pill {
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      color: #7dd3fc;
+    header h1 { font-size: 16px; font-weight: 900; color: #4ade80; }
+    header p { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .badge {
+      background: rgba(34, 197, 94, 0.15);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #86efac;
       padding: 4px 10px;
       border-radius: 999px;
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 800;
     }
-    .tabs {
+    .source-switcher {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
     }
-    .tab-btn {
+    .src-btn {
       background: var(--panel);
       color: var(--muted);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px 8px;
+      padding: 11px 8px;
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
-      touch-action: manipulation;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
     }
-    .tab-btn.active {
-      background: linear-gradient(135deg, #0369a1, var(--blue));
-      color: #03101a;
+    .src-btn.active {
+      background: linear-gradient(135deg, #15803d, #22c55e);
+      color: #03150a;
       border-color: transparent;
     }
-    .tab-panel { display: none; flex-direction: column; gap: 12px; }
-    .tab-panel.active { display: flex; }
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -94,8 +96,10 @@
       flex-direction: column;
       gap: 12px;
     }
-    .card-title { font-size: 14px; font-weight: 800; color: var(--blue); }
-    .field-group { display: flex; flex-direction: column; gap: 5px; }
+    .card-title { font-size: 13px; font-weight: 800; color: var(--blue); }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 560px) { .two-col { grid-template-columns: 1fr; } }
+    .field { display: flex; flex-direction: column; gap: 5px; }
     label { font-size: 12px; font-weight: 700; color: var(--muted); }
     input[type="text"], input[type="password"], select, textarea {
       width: 100%;
@@ -107,36 +111,44 @@
       font-size: 13px;
       outline: none;
     }
-    textarea { min-height: 78px; resize: vertical; line-height: 1.5; }
     input:focus, select:focus, textarea:focus { border-color: var(--accent); }
-    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    @media (max-width: 560px) {
-      .two-col { grid-template-columns: 1fr; }
+    .drop-box {
+      background: #080e1a;
+      border: 1.5px dashed #334b7a;
+      border-radius: 13px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
-    .chips-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
-    .chip {
+    .meta-line {
+      font-size: 12px;
+      color: #cbd5e1;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 8px 10px;
+      line-height: 1.5;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
       font-size: 12px;
       display: inline-flex;
       align-items: center;
       gap: 6px;
       cursor: pointer;
     }
-    .controls-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-    button, .btn-link {
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    button {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      border: none;
+      border: 1px solid var(--border);
       border-radius: 11px;
       padding: 10px 13px;
       font-size: 12px;
@@ -144,33 +156,30 @@
       cursor: pointer;
       color: var(--text);
       background: var(--card);
-      border: 1px solid var(--border);
-      user-select: none;
-      touch-action: manipulation;
     }
-    button:active, .btn-link:active { transform: scale(0.98); }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    button.primary, .btn-link.primary {
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button.primary {
       background: linear-gradient(135deg, var(--accent-dark), var(--accent));
       color: #03150a;
       border: none;
     }
-    button.info, .btn-link.info {
+    button.info {
       background: linear-gradient(135deg, #0369a1, var(--blue));
       color: #03101a;
       border: none;
     }
     button.warn {
       background: rgba(245, 158, 11, 0.16);
-      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-color: rgba(245, 158, 11, 0.45);
       color: #fde68a;
     }
-    button.danger {
-      background: rgba(239, 68, 68, 0.16);
-      border: 1px solid rgba(239, 68, 68, 0.45);
-      color: #fca5a5;
+    button.purple {
+      background: rgba(168, 85, 247, 0.18);
+      border-color: rgba(168, 85, 247, 0.5);
+      color: #e9d5ff;
     }
-    .preview-box {
+    .preview-card {
       background: #04070f;
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -179,9 +188,9 @@
       align-items: center;
       gap: 12px;
     }
-    .app-icon-badge {
-      width: 54px;
-      height: 54px;
+    .icon-box {
+      width: 52px;
+      height: 52px;
       border-radius: 14px;
       background: linear-gradient(135deg, #16a34a, #0284c7);
       display: flex;
@@ -193,11 +202,7 @@
       flex-shrink: 0;
       overflow: hidden;
     }
-    .app-icon-badge img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+    .icon-box img { width: 100%; height: 100%; object-fit: cover; }
     pre {
       background: #04070f;
       border: 1px solid var(--border);
@@ -206,28 +211,14 @@
       font-size: 11px;
       color: #cbd5e1;
       overflow: auto;
-      max-height: 240px;
+      max-height: 230px;
       direction: ltr;
       text-align: left;
       line-height: 1.45;
       white-space: pre-wrap;
       word-break: break-word;
     }
-    .log-box {
-      background: #04070f;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 11px;
-      color: #cbd5e1;
-      max-height: 170px;
-      overflow: auto;
-      line-height: 1.55;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .status-bar {
+    .status {
       background: #080e1a;
       border-right: 3px solid var(--blue);
       border-radius: 10px;
@@ -236,705 +227,559 @@
       color: #bae6fd;
       line-height: 1.5;
     }
-    .status-bar.ok { border-right-color: var(--accent); color: #bbf7d0; }
-    .status-bar.err { border-right-color: var(--danger); color: #fecaca; }
+    .status.ok { border-right-color: var(--accent); color: #bbf7d0; }
+    .status.err { border-right-color: var(--danger); color: #fecaca; }
   </style>
 </head>
 <body>
   <header>
     <div>
-      <h1>📦 HTML to APK Builder + AI</h1>
-      <p>إعداد مشروع HTML/URL وتوليد ملفات الغلاف والإعدادات وسجل البناء مع مساعد AI</p>
+      <h1>⚡ HTML TO APK</h1>
+      <p>أرسل رابط موقع (URL) أو ملف HTML أو حزمة ZIP لبناء APK حقيقي</p>
     </div>
-    <span class="pill">Builder + WebView + AI</span>
+    <span class="badge">URL • HTML • ZIP</span>
   </header>
 
-  <div class="tabs" role="tablist">
-    <button type="button" class="tab-btn active" data-tab="setupTab">1. إعداد التطبيق</button>
-    <button type="button" class="tab-btn" data-tab="webviewTab">2. WebView والصلاحيات</button>
-    <button type="button" class="tab-btn" data-tab="buildAiTab">3. البناء و AI</button>
+  <div class="source-switcher">
+    <button type="button" class="src-btn active" data-mode="url">
+      <span>🌐 رابط موقع</span>
+      <small style="font-size:10px;opacity:0.85;">URL</small>
+    </button>
+    <button type="button" class="src-btn" data-mode="html">
+      <span>📄 ملف HTML</span>
+      <small style="font-size:10px;opacity:0.85;">index.html</small>
+    </button>
+    <button type="button" class="src-btn" data-mode="zip">
+      <span>🗜️ ملف ZIP</span>
+      <small style="font-size:10px;opacity:0.85;">مشروع كامل</small>
+    </button>
   </div>
 
-  <!-- TAB 1: APP SETUP -->
-  <section class="tab-panel active" id="setupTab">
-    <div class="card">
-      <div class="card-title">بيانات التطبيق والهوية</div>
+  <section class="card">
+    <div class="card-title">1. بيانات التطبيق ومصدر التحويل</div>
 
-      <div class="two-col">
-        <div class="field-group">
-          <label for="appNameInput">اسم التطبيق (App Name)</label>
-          <input type="text" id="appNameInput" value="تطبيقي الجديد" />
-        </div>
-        <div class="field-group">
-          <label for="pkgNameInput">اسم الحزمة (Package Name)</label>
-          <input type="text" id="pkgNameInput" value="com.medo.builderapp" dir="ltr" />
-        </div>
+    <div class="two-col">
+      <div class="field">
+        <label for="appName">اسم التطبيق (App Name)</label>
+        <input type="text" id="appName" value="تطبيقي" />
       </div>
-
-      <div class="two-col">
-        <div class="field-group">
-          <label for="verNameInput">اسم الإصدار (Version Name)</label>
-          <input type="text" id="verNameInput" value="1.0.0" dir="ltr" />
-        </div>
-        <div class="field-group">
-          <label for="verCodeInput">رقم الإصدار (Version Code)</label>
-          <input type="text" id="verCodeInput" value="1" dir="ltr" />
-        </div>
-      </div>
-
-      <div class="two-col">
-        <div class="field-group">
-          <label for="sourceTypeSelect">مصدر التطبيق</label>
-          <select id="sourceTypeSelect">
-            <option value="html_file" selected>ملف أو كود HTML (index.html)</option>
-            <option value="url">رابط موقع / صفحة ويب (URL)</option>
-          </select>
-        </div>
-        <div class="field-group">
-          <label for="orientationSelect">اتجاه الشاشة</label>
-          <select id="orientationSelect">
-            <option value="portrait" selected>رأسي (Portrait)</option>
-            <option value="landscape">أفقي (Landscape)</option>
-            <option value="sensor">تلقائي (Sensor)</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="field-group" id="iconFieldGroup">
-        <label>أيقونة التطبيق (اختيار صورة أو استخدام الحرف الأول)</label>
-        <div style="display:flex;flex-direction:column;gap:8px;background:#080e1a;border:1px solid var(--border);border-radius:12px;padding:10px;">
-          <div class="controls-row">
-            <label for="iconFileInput" class="btn-link info">🖼️ اختيار أيقونة</label>
-            <button type="button" class="danger" id="clearIconBtn">✕ إزالة الصورة</button>
-            <span id="pickedIconName" style="font-size:12px;color:#94a3b8;">أيقونة افتراضية</span>
-          </div>
-          <input type="file" id="iconFileInput" accept="image/*" style="width:100%;font-size:12px;color:#cbd5e1;background:#0f182b;padding:8px;border-radius:10px;border:1px dashed var(--border);" />
-        </div>
-      </div>
-
-      <div class="field-group" id="urlFieldGroup" style="display:none;">
-        <label for="webUrlInput">رابط الموقع / الصفحة (URL)</label>
-        <input type="text" id="webUrlInput" placeholder="https://example.com" dir="ltr" />
-      </div>
-
-      <div class="field-group" id="fileFieldGroup">
-        <label>ملف HTML أو لصق الكود مباشرة</label>
-        <div style="display:flex;flex-direction:column;gap:8px;background:#080e1a;border:1px solid var(--border);border-radius:12px;padding:10px;">
-          <div class="controls-row">
-            <label for="htmlFileInput" class="btn-link info">📄 اختيار ملف HTML</label>
-            <span id="pickedHtmlName" style="font-size:12px;color:#94a3b8;">لم يتم اختيار ملف بعد</span>
-          </div>
-          <input type="file" id="htmlFileInput" accept=".html,.htm,text/html,*/*" style="width:100%;font-size:12px;color:#cbd5e1;background:#0f182b;padding:8px;border-radius:10px;border:1px dashed var(--border);" />
-        </div>
-        <textarea id="directHtmlPaste" placeholder="أو ألصق كود HTML هنا مباشرة..." style="min-height:68px;margin-top:4px;"></textarea>
-      </div>
-
-      <div class="preview-box">
-        <div class="app-icon-badge" id="iconPreview">ت</div>
-        <div style="display:flex;flex-direction:column;gap:3px;min-width:0;flex:1;">
-          <div id="badgeAppName" style="font-size:14px;font-weight:800;">تطبيقي الجديد</div>
-          <div id="badgePkgName" style="font-size:11px;color:#7dd3fc;direction:ltr;text-align:right;">com.medo.builderapp • v1.0.0 (1)</div>
-          <div id="badgeSrcInfo" style="font-size:11px;color:#94a3b8;">المصدر: ملف/كود HTML</div>
-        </div>
-      </div>
-
-      <div class="controls-row" style="margin-top:4px;">
-        <button type="button" class="primary" id="createAppFromSetupBtn" style="flex:1;padding:12px 14px;font-size:13px;">🚀 إنشاء التطبيق وتوليد الملفات</button>
-        <button type="button" class="info" id="quickDlShellBtn">🌐 تحميل index-shell.html</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- TAB 2: WEBVIEW & PERMISSIONS -->
-  <section class="tab-panel" id="webviewTab">
-    <div class="card">
-      <div class="card-title">صلاحيات أندرويد المطلوبة</div>
-      <div class="chips-wrap">
-        <label class="chip"><input type="checkbox" class="perm-cb" value="INTERNET" checked /> إنترنت (INTERNET)</label>
-        <label class="chip"><input type="checkbox" class="perm-cb" value="ACCESS_NETWORK_STATE" checked /> حالة الشبكة</label>
-        <label class="chip"><input type="checkbox" class="perm-cb" value="RECORD_AUDIO" /> ميكروفون</label>
-        <label class="chip"><input type="checkbox" class="perm-cb" value="CAMERA" /> كاميرا</label>
-        <label class="chip"><input type="checkbox" class="perm-cb" value="READ_MEDIA_IMAGES" /> وسائط وملفات</label>
-        <label class="chip"><input type="checkbox" class="perm-cb" value="VIBRATE" /> اهتزاز</label>
+      <div class="field">
+        <label for="pkgName">اسم الحزمة (Package ID)</label>
+        <input type="text" id="pkgName" value="com.medo.htmltoapk" dir="ltr" />
       </div>
     </div>
 
-    <div class="card">
-      <div class="card-title">سلوك الـ WebView والشاشة</div>
-      <div class="chips-wrap">
-        <label class="chip"><input type="checkbox" id="optJs" checked /> تفعيل JavaScript</label>
-        <label class="chip"><input type="checkbox" id="optDom" checked /> تفعيل DOM Storage</label>
-        <label class="chip"><input type="checkbox" id="optZoom" /> السماح بتكبير/تصغير الصفحة</label>
-        <label class="chip"><input type="checkbox" id="optFullscreen" /> وضع ملء الشاشة (Fullscreen)</label>
-        <label class="chip"><input type="checkbox" id="optSplash" checked /> شاشة بداية سريعة (Splash)</label>
-        <label class="chip"><input type="checkbox" id="optExternalLinks" checked /> فتح الروابط الخارجية خارج التطبيق</label>
+    <div class="two-col">
+      <div class="field">
+        <label for="verName">اسم الإصدار (Version Name)</label>
+        <input type="text" id="verName" value="1.0.0" dir="ltr" />
       </div>
-      <div class="field-group">
-        <label for="splashDurationSelect">مدة شاشة البداية (Splash Screen)</label>
-        <select id="splashDurationSelect">
-          <option value="0">بدون تأخير (0ms)</option>
-          <option value="800">سريعة (800ms)</option>
-          <option value="1500" selected>متوسطة (1500ms)</option>
-          <option value="2500">طويلة (2500ms)</option>
+      <div class="field">
+        <label for="orientation">اتجاه الشاشة</label>
+        <select id="orientation">
+          <option value="portrait" selected>رأسي (Portrait)</option>
+          <option value="landscape">أفقي (Landscape)</option>
+          <option value="sensor">تلقائي (Sensor)</option>
         </select>
       </div>
     </div>
-  </section>
 
-  <!-- TAB 3: BUILD & AI -->
-  <section class="tab-panel" id="buildAiTab">
-    <div class="card">
-      <div class="card-title">توليد ملفات المشروع وسجل البناء</div>
-      <div class="controls-row">
-        <button type="button" class="primary" id="runBuildPrepBtn">🚀 تجهيز حزمة المشروع الآن</button>
-        <button type="button" class="info" id="dlJsonBtn">📥 تحميل config.json</button>
-        <button type="button" class="info" id="dlShellBtn">🌐 تحميل index-shell.html</button>
-        <button type="button" class="warn" id="dlCapacitorBtn">⚡ تحميل capacitor.config.json</button>
-        <button type="button" class="primary" id="dlFinalHtmlBtn">📄 تحميل index.html</button>
-      </div>
-
-      <div class="log-box" id="buildLogBox">
-        <div>[جاهز] اضغط «تجهيز حزمة المشروع الآن» لتوليد ملفات الإعدادات ومراجعة التفاصيل.</div>
-      </div>
-
-      <pre id="configPreviewBox">{ "status": "ready" }</pre>
+    <!-- MODE: URL -->
+    <div class="field" id="modeUrlBox">
+      <label for="urlInput">رابط الموقع أو الصفحة (URL)</label>
+      <input type="text" id="urlInput" placeholder="https://example.com" dir="ltr" />
     </div>
 
-    <div class="card">
-      <div class="card-title">مساعد AI المدمج</div>
-      <div class="field-group">
-        <label for="geminiKeyInput">مفتاح Gemini API (اختياري للرد المباشر)</label>
-        <input type="password" id="geminiKeyInput" placeholder="ألصق مفتاح AIza... هنا (اختياري)" dir="ltr" />
+    <!-- MODE: HTML -->
+    <div class="field" id="modeHtmlBox" style="display:none;">
+      <label>اختيار ملف HTML أو لصق الكود</label>
+      <div class="drop-box">
+        <input type="file" id="htmlFile" accept=".html,.htm,text/html,*/*" style="font-size:12px;color:#cbd5e1;" />
+        <div class="meta-line" id="htmlFileInfo">لم يتم اختيار ملف HTML بعد.</div>
       </div>
-      <div class="field-group">
-        <label for="aiPromptInput">اسأل مساعد AI عن خطوات البناء أو إصلاح خطأ أو تحسينات التطبيق</label>
-        <textarea id="aiPromptInput" placeholder="مثال: اكتب لي خطوات بناء التطبيق إلى APK أو حل مشكلة عدم فتح الملفات أو الكاميرا..."></textarea>
+      <textarea id="htmlCode" placeholder="أو ألصق كود HTML هنا مباشرة..." style="min-height:80px;"></textarea>
+    </div>
+
+    <!-- MODE: ZIP -->
+    <div class="field" id="modeZipBox" style="display:none;">
+      <label>اختيار ملف ZIP يحتوي على مشروع الويب</label>
+      <div class="drop-box">
+        <input type="file" id="zipFile" accept=".zip,application/zip,application/x-zip-compressed,*/*" style="font-size:12px;color:#cbd5e1;" />
+        <div class="meta-line" id="zipFileInfo">لم يتم اختيار ملف ZIP بعد.</div>
       </div>
-      <div class="controls-row">
-        <button type="button" class="primary" id="askAiBtn">🤖 اسأل مساعد AI</button>
-        <button type="button" class="warn" id="autoPlanBtn">📋 توليد خطة بناء تلقائية</button>
+    </div>
+
+    <!-- ICON -->
+    <div class="field">
+      <label>أيقونة التطبيق (اختياري)</label>
+      <div class="drop-box">
+        <input type="file" id="iconFile" accept="image/*" style="font-size:12px;color:#cbd5e1;" />
+        <div class="btn-row">
+          <button type="button" id="clearIconBtn">إزالة الأيقونة</button>
+          <span id="iconInfo" style="font-size:12px;color:#94a3b8;align-self:center;">أيقونة افتراضية</span>
+        </div>
       </div>
-      <pre id="aiOutputBox">مساعد AI جاهز: استخدم «توليد خطة بناء تلقائية» أو اكتب سؤالك واضغط «اسأل مساعد AI».</pre>
+    </div>
+
+    <div class="preview-card">
+      <div class="icon-box" id="iconPreview">ت</div>
+      <div style="flex:1;min-width:0;">
+        <div id="prevName" style="font-size:14px;font-weight:800;">تطبيقي</div>
+        <div id="prevPkg" style="font-size:11px;color:#7dd3fc;direction:ltr;text-align:right;">com.medo.htmltoapk • v1.0.0</div>
+        <div id="prevSrc" style="font-size:11px;color:#94a3b8;margin-top:2px;">المصدر: رابط موقع</div>
+      </div>
     </div>
   </section>
 
-  <div class="controls-row">
-    <button type="button" class="primary" id="stickyCreateAppBtn" style="flex:1;">🚀 إنشاء التطبيق الآن</button>
-    <button type="button" class="info" id="stickyGoBuildTabBtn">⚙️ شاشة البناء و AI</button>
-  </div>
-  <div class="status-bar" id="statusBar">جاهز. يمكنك التنقل بين التبويبات الثلاثة وتجهيز إعدادات مشروعك.</div>
+  <section class="card">
+    <div class="card-title">2. الإرسال المباشر لبناء APK عبر GitHub Actions</div>
+    <div class="two-col">
+      <div class="field">
+        <label for="ghRepo">المستودع (Owner/Repo)</label>
+        <input type="text" id="ghRepo" value="mahmoudbasem4837-lgtm/mido-html-apk" dir="ltr" />
+      </div>
+      <div class="field">
+        <label for="ghToken">رمز GitHub Token (صلاحية repo + workflow)</label>
+        <input type="password" id="ghToken" placeholder="ghp_... أو github_pat_..." dir="ltr" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="primary" id="cloudBuildBtn" style="flex:1;padding:12px;">🚀 إرسال وبناء APK الآن</button>
+      <button type="button" class="info" id="openActionsBtn">🔗 فتح صفحة التحميل (Actions)</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-title">3. خيارات إضافية وتحميل الملفات يدوياً</div>
+    <div class="chips">
+      <label class="chip"><input type="checkbox" class="perm" value="INTERNET" checked /> إنترنت</label>
+      <label class="chip"><input type="checkbox" class="perm" value="CAMERA" /> كاميرا</label>
+      <label class="chip"><input type="checkbox" class="perm" value="RECORD_AUDIO" /> ميكروفون</label>
+      <label class="chip"><input type="checkbox" id="optFullscreen" /> ملء الشاشة</label>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="info" id="dlHtmlBtn">📄 تحميل index.html</button>
+      <button type="button" class="warn" id="dlCapBtn">⚡ تحميل capacitor.config.json</button>
+      <button type="button" class="purple" id="copyCmdBtn">📋 نسخ أمر Termux</button>
+    </div>
+
+    <pre id="outputBox">{ "status": "ready" }</pre>
+  </section>
+
+  <div class="status" id="statusBox">اختر رابط موقع أو ملف HTML أو ZIP، ثم اضغط «إرسال وبناء APK الآن» أو انسخ أمر Termux.</div>
 
   <script>
     (function () {
+      var currentMode = 'url';
+      var loadedHtmlText = '';
+      var selectedHtmlName = '';
+      var selectedZipName = '';
+      var selectedZipBase64 = '';
+      var selectedZipSize = 0;
+      var zipEntriesFound = [];
+      var iconDataUrl = '';
+
+      var modeBtns = Array.prototype.slice.call(document.querySelectorAll('.src-btn'));
+      var modeUrlBox = document.getElementById('modeUrlBox');
+      var modeHtmlBox = document.getElementById('modeHtmlBox');
+      var modeZipBox = document.getElementById('modeZipBox');
+
+      var appNameEl = document.getElementById('appName');
+      var pkgNameEl = document.getElementById('pkgName');
+      var verNameEl = document.getElementById('verName');
+      var orientationEl = document.getElementById('orientation');
+      var urlInputEl = document.getElementById('urlInput');
+
+      var htmlFileEl = document.getElementById('htmlFile');
+      var htmlFileInfoEl = document.getElementById('htmlFileInfo');
+      var htmlCodeEl = document.getElementById('htmlCode');
+
+      var zipFileEl = document.getElementById('zipFile');
+      var zipFileInfoEl = document.getElementById('zipFileInfo');
+
+      var iconFileEl = document.getElementById('iconFile');
+      var clearIconBtn = document.getElementById('clearIconBtn');
+      var iconInfoEl = document.getElementById('iconInfo');
+      var iconPreviewEl = document.getElementById('iconPreview');
+
+      var prevNameEl = document.getElementById('prevName');
+      var prevPkgEl = document.getElementById('prevPkg');
+      var prevSrcEl = document.getElementById('prevSrc');
+
+      var ghRepoEl = document.getElementById('ghRepo');
+      var ghTokenEl = document.getElementById('ghToken');
+      var cloudBuildBtn = document.getElementById('cloudBuildBtn');
+      var openActionsBtn = document.getElementById('openActionsBtn');
+
+      var optFullscreenEl = document.getElementById('optFullscreen');
+      var dlHtmlBtn = document.getElementById('dlHtmlBtn');
+      var dlCapBtn = document.getElementById('dlCapBtn');
+      var copyCmdBtn = document.getElementById('copyCmdBtn');
+      var outputBoxEl = document.getElementById('outputBox');
+      var statusBoxEl = document.getElementById('statusBox');
+
       try {
-        document.addEventListener('gesturestart', function (e) { e.preventDefault(); }, { passive: false });
-        var lastTouch = 0;
-        document.addEventListener('touchend', function (e) {
-          var now = Date.now();
-          if (now - lastTouch <= 300) e.preventDefault();
-          lastTouch = now;
-        }, { passive: false });
+        var savedToken = localStorage.getItem('mido_gh_pat');
+        if (savedToken) ghTokenEl.value = savedToken;
       } catch (_) {}
 
-      var tabBtns = Array.prototype.slice.call(document.querySelectorAll('.tab-btn'));
-      var tabPanels = Array.prototype.slice.call(document.querySelectorAll('.tab-panel'));
-
-      function openTabById(tabId) {
-        for (var i = 0; i < tabBtns.length; i++) {
-          var b = tabBtns[i];
-          if (b.getAttribute('data-tab') === tabId) {
-            b.classList.add('active');
-          } else {
-            b.classList.remove('active');
-          }
-        }
-        for (var j = 0; j < tabPanels.length; j++) {
-          var p = tabPanels[j];
-          if (p.id === tabId) {
-            p.classList.add('active');
-          } else {
-            p.classList.remove('active');
-          }
-        }
-        try { window.scrollTo(0, 0); } catch (_) {}
-      }
-
-      for (var k = 0; k < tabBtns.length; k++) {
-        (function (btn) {
-          btn.addEventListener('click', function () {
-            openTabById(btn.getAttribute('data-tab'));
-          });
-        })(tabBtns[k]);
-      }
-
-      var appNameInput = document.getElementById('appNameInput');
-      var pkgNameInput = document.getElementById('pkgNameInput');
-      var verNameInput = document.getElementById('verNameInput');
-      var verCodeInput = document.getElementById('verCodeInput');
-      var sourceTypeSelect = document.getElementById('sourceTypeSelect');
-      var orientationSelect = document.getElementById('orientationSelect');
-      var webUrlInput = document.getElementById('webUrlInput');
-      var urlFieldGroup = document.getElementById('urlFieldGroup');
-      var fileFieldGroup = document.getElementById('fileFieldGroup');
-
-      var iconFileInput = document.getElementById('iconFileInput');
-      var clearIconBtn = document.getElementById('clearIconBtn');
-      var pickedIconName = document.getElementById('pickedIconName');
-      var iconPreview = document.getElementById('iconPreview');
-
-      var htmlFileInput = document.getElementById('htmlFileInput');
-      var pickedHtmlName = document.getElementById('pickedHtmlName');
-      var directHtmlPaste = document.getElementById('directHtmlPaste');
-
-      var badgeAppName = document.getElementById('badgeAppName');
-      var badgePkgName = document.getElementById('badgePkgName');
-      var badgeSrcInfo = document.getElementById('badgeSrcInfo');
-
-      var optJs = document.getElementById('optJs');
-      var optDom = document.getElementById('optDom');
-      var optZoom = document.getElementById('optZoom');
-      var optFullscreen = document.getElementById('optFullscreen');
-      var optSplash = document.getElementById('optSplash');
-      var optExternalLinks = document.getElementById('optExternalLinks');
-      var splashDurationSelect = document.getElementById('splashDurationSelect');
-
-      var runBuildPrepBtn = document.getElementById('runBuildPrepBtn');
-      var dlJsonBtn = document.getElementById('dlJsonBtn');
-      var dlShellBtn = document.getElementById('dlShellBtn');
-      var dlCapacitorBtn = document.getElementById('dlCapacitorBtn');
-      var dlFinalHtmlBtn = document.getElementById('dlFinalHtmlBtn');
-      var buildLogBox = document.getElementById('buildLogBox');
-      var configPreviewBox = document.getElementById('configPreviewBox');
-
-      var createAppFromSetupBtn = document.getElementById('createAppFromSetupBtn');
-      var quickDlShellBtn = document.getElementById('quickDlShellBtn');
-      var stickyCreateAppBtn = document.getElementById('stickyCreateAppBtn');
-      var stickyGoBuildTabBtn = document.getElementById('stickyGoBuildTabBtn');
-
-      var geminiKeyInput = document.getElementById('geminiKeyInput');
-      var aiPromptInput = document.getElementById('aiPromptInput');
-      var askAiBtn = document.getElementById('askAiBtn');
-      var autoPlanBtn = document.getElementById('autoPlanBtn');
-      var aiOutputBox = document.getElementById('aiOutputBox');
-      var statusBar = document.getElementById('statusBar');
-
-      var loadedHtmlContent = '';
-      var iconDataUrl = '';
-      var selectedHtmlFileName = '';
-      var selectedIconFileName = '';
-
       function setStatus(msg, mode) {
-        if (!statusBar) return;
-        statusBar.textContent = msg;
-        statusBar.className = 'status-bar' + (mode === 'ok' ? ' ok' : mode === 'err' ? ' err' : '');
+        statusBoxEl.textContent = msg;
+        statusBoxEl.className = 'status' + (mode === 'ok' ? ' ok' : mode === 'err' ? ' err' : '');
       }
 
-      function appendLog(line) {
-        if (!buildLogBox) return;
-        var div = document.createElement('div');
-        var time = new Date().toLocaleTimeString('ar-EG', { hour12: false });
-        div.textContent = '[' + time + '] ' + line;
-        buildLogBox.appendChild(div);
-        buildLogBox.scrollTop = buildLogBox.scrollHeight;
-      }
-
-      function escapeHtml(str) {
-        return String(str || '')
+      function escapeHtml(s) {
+        return String(s || '')
           .replace(/&/g, '&amp;')
           .replace(/"/g, '&quot;')
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;');
       }
 
-      function normalizePackageName(raw) {
-        var cleaned = String(raw || '')
-          .toLowerCase()
-          .replace(/[^a-z0-9._]/g, '')
-          .replace(/\.+/g, '.')
-          .replace(/^\.+|\.+$/g, '');
-        return cleaned.indexOf('.') !== -1 ? cleaned : 'com.medo.builderapp';
+      function cleanPkg(v) {
+        var c = String(v || '').toLowerCase().replace(/[^a-z0-9._]/g, '').replace(/\.+/g, '.').replace(/^\.+|\.+$/g, '');
+        return c.indexOf('.') !== -1 ? c : 'com.medo.htmltoapk';
       }
 
-      function normalizeUrl(raw) {
-        var val = String(raw || '').trim();
-        if (!val) return '';
-        return /^https?:\/\//i.test(val) ? val : 'https://' + val;
+      function cleanUrl(v) {
+        var t = String(v || '').trim();
+        if (!t) return '';
+        return /^https?:\/\//i.test(t) ? t : 'https://' + t;
       }
 
-      function getSelectedPermissions() {
-        var cbs = Array.prototype.slice.call(document.querySelectorAll('.perm-cb:checked'));
-        return cbs.map(function (el) { return el.value; });
+      function utf8ToBase64(str) {
+        var bytes = new TextEncoder().encode(str);
+        var bin = '';
+        for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
       }
 
-      function collectProjectConfig() {
-        var perms = getSelectedPermissions();
-        var pasted = directHtmlPaste ? directHtmlPaste.value : '';
-        var htmlSrc = loadedHtmlContent || pasted || '';
-        var rawVerCode = parseInt((verCodeInput && verCodeInput.value.trim()) || '1', 10);
+      function bufferToBase64(buf) {
+        var bytes = new Uint8Array(buf);
+        var bin = '';
+        var chunk = 0x8000;
+        for (var i = 0; i < bytes.length; i += chunk) {
+          bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+        }
+        return btoa(bin);
+      }
+
+      function inspectZipBuffer(arrayBuffer) {
+        var names = [];
+        try {
+          var bytes = new Uint8Array(arrayBuffer);
+          var view = new DataView(arrayBuffer);
+          var eocdOffset = -1;
+          var startSearch = Math.max(0, bytes.length - 65557);
+          for (var i = bytes.length - 22; i >= startSearch; i--) {
+            if (view.getUint32(i, true) === 0x06054b50) {
+              eocdOffset = i;
+              break;
+            }
+          }
+          if (eocdOffset !== -1) {
+            var totalEntries = view.getUint16(eocdOffset + 10, true);
+            var cdOffset = view.getUint32(eocdOffset + 16, true);
+            var pos = cdOffset;
+            for (var n = 0; n < totalEntries && pos + 46 <= bytes.length; n++) {
+              if (view.getUint32(pos, true) !== 0x02014b50) break;
+              var nameLen = view.getUint16(pos + 28, true);
+              var extraLen = view.getUint16(pos + 30, true);
+              var commentLen = view.getUint16(pos + 32, true);
+              var nameBytes = bytes.slice(pos + 46, pos + 46 + nameLen);
+              var fname = new TextDecoder('utf-8').decode(nameBytes);
+              if (fname) names.push(fname);
+              pos += 46 + nameLen + extraLen + commentLen;
+            }
+          }
+        } catch (_) {}
+        return names;
+      }
+
+      function setMode(mode) {
+        currentMode = mode;
+        for (var i = 0; i < modeBtns.length; i++) {
+          modeBtns[i].classList.toggle('active', modeBtns[i].getAttribute('data-mode') === mode);
+        }
+        modeUrlBox.style.display = mode === 'url' ? 'flex' : 'none';
+        modeHtmlBox.style.display = mode === 'html' ? 'flex' : 'none';
+        modeZipBox.style.display = mode === 'zip' ? 'flex' : 'none';
+        refreshUI();
+      }
+
+      for (var i = 0; i < modeBtns.length; i++) {
+        (function (btn) {
+          btn.addEventListener('click', function () {
+            setMode(btn.getAttribute('data-mode'));
+          });
+        })(modeBtns[i]);
+      }
+
+      function getConfig() {
+        var name = appNameEl.value.trim() || 'تطبيقي';
+        var pkg = cleanPkg(pkgNameEl.value);
+        var ver = verNameEl.value.trim() || '1.0.0';
+        var rawHtml = (loadedHtmlText || htmlCodeEl.value || '').trim();
+        var url = cleanUrl(urlInputEl.value);
+
         return {
-          appName: (appNameInput && appNameInput.value.trim()) || 'تطبيقي الجديد',
-          packageName: normalizePackageName(pkgNameInput && pkgNameInput.value),
-          versionName: (verNameInput && verNameInput.value.trim()) || '1.0.0',
-          versionCode: isFinite(rawVerCode) && rawVerCode > 0 ? rawVerCode : 1,
-          sourceType: (sourceTypeSelect && sourceTypeSelect.value) || 'html_file',
-          url: normalizeUrl(webUrlInput && webUrlInput.value),
-          orientation: (orientationSelect && orientationSelect.value) || 'portrait',
-          permissions: perms,
-          webview: {
-            javascriptEnabled: Boolean(optJs && optJs.checked),
-            domStorageEnabled: Boolean(optDom && optDom.checked),
-            zoomEnabled: Boolean(optZoom && optZoom.checked),
-            fullscreen: Boolean(optFullscreen && optFullscreen.checked),
-            splashScreen: Boolean(optSplash && optSplash.checked),
-            splashDurationMs: Number(splashDurationSelect && splashDurationSelect.value) || 0,
-            openExternalLinksOutside: Boolean(optExternalLinks && optExternalLinks.checked)
-          },
-          htmlFileName: selectedHtmlFileName || (htmlSrc.trim() ? 'index.html' : ''),
-          hasHtmlSource: Boolean(htmlSrc.trim() || selectedHtmlFileName),
-          htmlLength: htmlSrc.length,
-          iconFileName: selectedIconFileName || '',
-          hasCustomIcon: Boolean(iconDataUrl || selectedIconFileName),
-          updatedAt: new Date().toISOString()
+          mode: currentMode,
+          appName: name,
+          packageId: pkg,
+          versionName: ver,
+          orientation: orientationEl.value,
+          url: url,
+          htmlFileName: selectedHtmlName || (rawHtml ? 'index.html' : ''),
+          hasHtmlContent: Boolean(rawHtml),
+          zipFileName: selectedZipName || '',
+          zipSizeKB: selectedZipSize ? Math.round(selectedZipSize / 1024) : 0,
+          zipEntries: zipEntriesFound.slice(0, 20),
+          fullscreen: optFullscreenEl.checked
         };
       }
 
-      function refreshPreview() {
-        var cfg = collectProjectConfig();
-        if (badgeAppName) badgeAppName.textContent = cfg.appName;
-        if (badgePkgName) badgePkgName.textContent = cfg.packageName + ' • v' + cfg.versionName + ' (' + cfg.versionCode + ')';
-
-        if (iconPreview) {
-          if (iconDataUrl) {
-            iconPreview.innerHTML = '<img src="' + escapeHtml(iconDataUrl) + '" alt="icon" />';
-          } else {
-            iconPreview.textContent = cfg.appName.trim().slice(0, 1) || '📱';
-          }
-        }
-        if (pickedIconName) {
-          pickedIconName.textContent = selectedIconFileName || (iconDataUrl ? 'أيقونة مخصصة' : 'أيقونة افتراضية');
-        }
-
-        if (cfg.sourceType === 'url') {
-          if (urlFieldGroup) urlFieldGroup.style.display = 'flex';
-          if (fileFieldGroup) fileFieldGroup.style.display = 'none';
-          if (badgeSrcInfo) badgeSrcInfo.textContent = 'المصدر: رابط (' + (cfg.url || 'غير محدد') + ')';
+      function refreshUI() {
+        var cfg = getConfig();
+        prevNameEl.textContent = cfg.appName;
+        prevPkgEl.textContent = cfg.packageId + ' • v' + cfg.versionName;
+        if (iconDataUrl) {
+          iconPreviewEl.innerHTML = '<img src="' + escapeHtml(iconDataUrl) + '" alt="icon" />';
         } else {
-          if (urlFieldGroup) urlFieldGroup.style.display = 'none';
-          if (fileFieldGroup) fileFieldGroup.style.display = 'flex';
-          var srcLabel = selectedHtmlFileName || ((loadedHtmlContent || (directHtmlPaste && directHtmlPaste.value) || '').trim() ? 'كود ملصوق مباشرة' : 'index.html');
-          if (badgeSrcInfo) badgeSrcInfo.textContent = 'المصدر: ملف/كود HTML (' + srcLabel + ')';
+          iconPreviewEl.textContent = cfg.appName.trim().slice(0, 1) || '⚡';
         }
-
-        if (configPreviewBox) {
-          var previewCopy = {};
-          for (var key in cfg) {
-            if (Object.prototype.hasOwnProperty.call(cfg, key)) {
-              previewCopy[key] = cfg[key];
-            }
-          }
-          configPreviewBox.textContent = JSON.stringify(previewCopy, null, 2);
+        if (cfg.mode === 'url') {
+          prevSrcEl.textContent = 'المصدر: رابط موقع (' + (cfg.url || 'غير محدد') + ')';
+        } else if (cfg.mode === 'html') {
+          prevSrcEl.textContent = 'المصدر: ملف HTML (' + (cfg.htmlFileName || 'غير محدد') + ')';
+        } else {
+          prevSrcEl.textContent = 'المصدر: ملف ZIP (' + (cfg.zipFileName || 'غير محدد') + ')';
         }
       }
 
-      var watchInputs = [appNameInput, pkgNameInput, verNameInput, verCodeInput, sourceTypeSelect, orientationSelect, webUrlInput, optJs, optDom, optZoom, optFullscreen, optSplash, optExternalLinks, splashDurationSelect];
-      for (var m = 0; m < watchInputs.length; m++) {
-        if (watchInputs[m]) {
-          watchInputs[m].addEventListener('input', refreshPreview);
-          watchInputs[m].addEventListener('change', refreshPreview);
-        }
-      }
-      var permBoxes = Array.prototype.slice.call(document.querySelectorAll('.perm-cb'));
-      for (var pIdx = 0; pIdx < permBoxes.length; pIdx++) {
-        permBoxes[pIdx].addEventListener('change', refreshPreview);
-      }
+      [appNameEl, pkgNameEl, verNameEl, orientationEl, urlInputEl, htmlCodeEl, optFullscreenEl].forEach(function (el) {
+        el.addEventListener('input', refreshUI);
+        el.addEventListener('change', refreshUI);
+      });
 
-      function handleIconChange() {
-        var f = iconFileInput && iconFileInput.files && iconFileInput.files[0];
+      htmlFileEl.addEventListener('change', function () {
+        var f = htmlFileEl.files && htmlFileEl.files[0];
         if (!f) return;
-        selectedIconFileName = f.name || 'icon.png';
-        if (pickedIconName) pickedIconName.textContent = selectedIconFileName;
-        refreshPreview();
-        setStatus('تم اختيار الأيقونة: ' + selectedIconFileName, 'ok');
-        try {
-          var reader = new FileReader();
-          reader.onload = function () {
-            iconDataUrl = String(reader.result || '');
-            refreshPreview();
-          };
-          reader.readAsDataURL(f);
-        } catch (_) {}
-      }
+        selectedHtmlName = f.name || 'index.html';
+        htmlFileInfoEl.textContent = 'الملف: ' + selectedHtmlName + ' (' + Math.max(1, Math.round(f.size / 1024)) + ' KB)';
+        var reader = new FileReader();
+        reader.onload = function () {
+          loadedHtmlText = String(reader.result || '');
+          htmlCodeEl.value = loadedHtmlText;
+          refreshUI();
+          setStatus('تم تحميل ملف HTML: ' + selectedHtmlName, 'ok');
+        };
+        reader.readAsText(f);
+      });
 
-      if (iconFileInput) {
-        iconFileInput.addEventListener('change', handleIconChange);
-        iconFileInput.addEventListener('input', handleIconChange);
-      }
-
-      if (clearIconBtn) {
-        clearIconBtn.addEventListener('click', function () {
-          iconDataUrl = '';
-          selectedIconFileName = '';
-          if (iconFileInput) iconFileInput.value = '';
-          if (pickedIconName) pickedIconName.textContent = 'أيقونة افتراضية';
-          refreshPreview();
-          setStatus('تمت إزالة صورة الأيقونة.', 'ok');
-        });
-      }
-
-      function handleHtmlChange() {
-        var f = htmlFileInput && htmlFileInput.files && htmlFileInput.files[0];
+      zipFileEl.addEventListener('change', function () {
+        var f = zipFileEl.files && zipFileEl.files[0];
         if (!f) return;
-        selectedHtmlFileName = f.name || 'index.html';
-        if (pickedHtmlName) pickedHtmlName.textContent = selectedHtmlFileName;
-        refreshPreview();
-        setStatus('تم اختيار الملف: ' + selectedHtmlFileName, 'ok');
-        try {
-          var reader = new FileReader();
-          reader.onload = function () {
-            var txt = String(reader.result || '');
-            if (txt) {
-              loadedHtmlContent = txt;
-              if (directHtmlPaste) directHtmlPaste.value = txt;
-              refreshPreview();
-            }
-          };
-          reader.readAsText(f);
-        } catch (_) {}
+        selectedZipName = f.name || 'project.zip';
+        selectedZipSize = f.size || 0;
+        var reader = new FileReader();
+        reader.onload = function () {
+          zipEntriesFound = inspectZipBuffer(reader.result);
+          selectedZipBase64 = bufferToBase64(reader.result);
+          var hasIndex = zipEntriesFound.some(function (n) { return /(^|\/)index\.html$/i.test(n); });
+          zipFileInfoEl.textContent = 'الملف: ' + selectedZipName + ' (' + Math.max(1, Math.round(selectedZipSize / 1024)) + ' KB) • index.html: ' + (hasIndex ? 'موجود ✅' : 'سيتم البحث عنه');
+          refreshUI();
+          setStatus('تم تجهيز ملف ZIP: ' + selectedZipName, 'ok');
+        };
+        reader.readAsArrayBuffer(f);
+      });
+
+      iconFileEl.addEventListener('change', function () {
+        var f = iconFileEl.files && iconFileEl.files[0];
+        if (!f) return;
+        iconInfoEl.textContent = f.name;
+        var reader = new FileReader();
+        reader.onload = function () {
+          iconDataUrl = String(reader.result || '');
+          refreshUI();
+        };
+        reader.readAsDataURL(f);
+      });
+
+      clearIconBtn.addEventListener('click', function () {
+        iconDataUrl = '';
+        iconFileEl.value = '';
+        iconInfoEl.textContent = 'أيقونة افتراضية';
+        refreshUI();
+      });
+
+      function buildHtmlOutput(cfg) {
+        var rawHtml = (loadedHtmlText || htmlCodeEl.value || '').trim();
+        if (cfg.mode === 'html' && rawHtml) return rawHtml;
+        var target = cfg.mode === 'url' ? (cfg.url || 'https://example.com') : './index.html';
+        return '<!DOCTYPE html>\n<html lang="ar" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n  <title>' + escapeHtml(cfg.appName) + '</title>\n  <style>html,body,iframe{margin:0;padding:0;width:100%;height:100%;border:0;background:#070d19;}</style>\n</head>\n<body>\n  <iframe src="' + escapeHtml(target) + '" allow="camera; microphone; autoplay"></iframe>\n</body>\n</html>';
       }
 
-      if (htmlFileInput) {
-        htmlFileInput.addEventListener('change', handleHtmlChange);
-        htmlFileInput.addEventListener('input', handleHtmlChange);
-      }
-
-      if (directHtmlPaste) {
-        directHtmlPaste.addEventListener('input', function () {
-          loadedHtmlContent = directHtmlPaste.value;
-          if (pickedHtmlName) {
-            pickedHtmlName.textContent = loadedHtmlContent.trim()
-              ? (selectedHtmlFileName || 'كود ملصوق مباشرة')
-              : (selectedHtmlFileName || 'لم يتم اختيار ملف بعد');
-          }
-          refreshPreview();
-        });
-      }
-
-      function buildShellHtml(cfg) {
-        var target = cfg.sourceType === 'url' ? (cfg.url || 'https://example.com') : (cfg.htmlFileName ? ('./' + cfg.htmlFileName) : './index.html');
-        var zoomMeta = cfg.webview.zoomEnabled
-          ? 'width=device-width, initial-scale=1.0'
-          : 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no';
-        var extBridge = cfg.webview.openExternalLinksOutside
-          ? '\n  <script>document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;if(a&&/^https?:\\/\\//i.test(a.href)&&a.target==="_blank"){e.preventDefault();window.open(a.href,"_blank");}});<\/script>'
-          : '';
-        return '<!DOCTYPE html>\n<html lang="ar" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="' + escapeHtml(zoomMeta) + '" />\n  <title>' + escapeHtml(cfg.appName) + '</title>\n  <style>html,body,iframe{margin:0;padding:0;width:100%;height:100%;border:0;background:#070d19;}</style>\n</head>\n<body>\n  <iframe src="' + escapeHtml(target) + '" allow="microphone; camera; autoplay"></iframe>' + extBridge + '\n</body>\n</html>';
-      }
-
-      function buildCapacitorJson(cfg) {
+      function buildCapConfig(cfg) {
         return JSON.stringify({
-          appId: cfg.packageName,
+          appId: cfg.packageId,
           appName: cfg.appName,
           webDir: 'www',
-          server: { androidScheme: 'https' },
-          plugins: {
-            SplashScreen: {
-              launchShowDuration: cfg.webview.splashScreen ? cfg.webview.splashDurationMs : 0
-            }
-          }
+          server: { androidScheme: 'https' }
         }, null, 2);
       }
 
-      function triggerDownload(filename, content, mime) {
+      function buildTermuxCommand(cfg) {
+        var lines = ['cd ~/html_apk_project', 'rm -f build_project.zip'];
+        if (cfg.mode === 'zip' && cfg.zipFileName) {
+          lines.push('cp "/sdcard/Download/' + cfg.zipFileName + '" ./build_project.zip');
+        }
+        lines.push('git add . && git commit -m "Build APK (' + cfg.mode + '): ' + cfg.appName + '" && git push');
+        return lines.join('\n');
+      }
+
+      function downloadFile(name, text, mime) {
+        var blob = new Blob([text], { type: (mime || 'text/plain') + ';charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1200);
+      }
+
+      async function ghPutFile(repo, token, path, base64Content, message) {
+        var apiUrl = 'https://api.github.com/repos/' + repo + '/contents/' + path;
+        var sha = undefined;
         try {
-          var blob = new Blob([content], { type: (mime || 'application/json') + ';charset=utf-8' });
-          var url = URL.createObjectURL(blob);
-          var a = document.createElement('a');
-          a.href = url;
-          a.download = filename;
-          a.style.display = 'none';
-          document.body.appendChild(a);
-          a.click();
-          setTimeout(function () {
-            try {
-              if (a.parentNode) a.parentNode.removeChild(a);
-              URL.revokeObjectURL(url);
-            } catch (_) {}
-          }, 1200);
+          var getResp = await fetch(apiUrl, {
+            headers: { 'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json' }
+          });
+          if (getResp.ok) {
+            var existing = await getResp.json();
+            sha = existing.sha;
+          }
+        } catch (_) {}
+
+        var body = { message: message, content: base64Content, branch: 'main' };
+        if (sha) body.sha = sha;
+
+        var putResp = await fetch(apiUrl, {
+          method: 'PUT',
+          headers: {
+            'Authorization': 'Bearer ' + token,
+            'Accept': 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(body)
+        });
+        if (!putResp.ok) {
+          var errTxt = await putResp.text();
+          throw new Error('GitHub API (' + putResp.status + '): ' + errTxt);
+        }
+      }
+
+      async function ghDeleteIfExists(repo, token, path) {
+        var apiUrl = 'https://api.github.com/repos/' + repo + '/contents/' + path;
+        try {
+          var getResp = await fetch(apiUrl, {
+            headers: { 'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json' }
+          });
+          if (!getResp.ok) return;
+          var existing = await getResp.json();
+          await fetch(apiUrl, {
+            method: 'DELETE',
+            headers: {
+              'Authorization': 'Bearer ' + token,
+              'Accept': 'application/vnd.github+json',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ message: 'Clean old ZIP before new build', sha: existing.sha, branch: 'main' })
+          });
         } catch (_) {}
       }
 
-      function runBuildPrep() {
-        var cfg = collectProjectConfig();
-        if (buildLogBox) buildLogBox.innerHTML = '';
-        appendLog('بدء تجهيز المشروع: ' + cfg.appName + ' (' + cfg.packageName + ')');
-        appendLog('الإصدار: ' + cfg.versionName + ' (' + cfg.versionCode + ') | الاتجاه: ' + cfg.orientation);
-        appendLog('الملف/المصدر: ' + (cfg.sourceType === 'url' ? (cfg.url || 'رابط URL') : (cfg.htmlFileName || 'ملف HTML')));
-        appendLog('الصلاحيات: ' + (cfg.permissions.join(', ') || 'لا توجد'));
-        appendLog('إعدادات WebView: JS=' + cfg.webview.javascriptEnabled + ', DOM=' + cfg.webview.domStorageEnabled + ', Splash=' + cfg.webview.splashScreen);
+      cloudBuildBtn.addEventListener('click', async function () {
+        var cfg = getConfig();
+        var repo = ghRepoEl.value.trim();
+        var token = ghTokenEl.value.trim();
 
-        if (cfg.sourceType === 'url' && !cfg.url) {
-          appendLog('تنبيه: لم يتم إدخال رابط URL صالح بعد.');
-          refreshPreview();
-          setStatus('أدخل رابط موقع صحيح في خانة URL أولاً.', 'err');
-          return cfg;
+        if (cfg.mode === 'url' && !cfg.url) {
+          setStatus('أدخل رابط الموقع (URL) أولاً.', 'err');
+          return;
+        }
+        if (cfg.mode === 'html' && !cfg.hasHtmlContent) {
+          setStatus('اختر ملف HTML أو ألصق الكود أولاً.', 'err');
+          return;
+        }
+        if (cfg.mode === 'zip' && !selectedZipBase64) {
+          setStatus('اختر ملف ZIP أولاً.', 'err');
+          return;
+        }
+        if (!token) {
+          outputBoxEl.textContent = buildTermuxCommand(cfg);
+          setStatus('أدخل GitHub Token للإرسال المباشر، أو استخدم أمر Termux الظاهر بالأسفل.', 'err');
+          return;
         }
 
-        appendLog('تم تجهيز ملفات الإعداد والغلاف بنجاح.');
-        refreshPreview();
-        setStatus('تم تجهيز حزمة «' + cfg.appName + '» وتوليد ملفات الإعدادات بنجاح.', 'ok');
-        return cfg;
-      }
+        try { localStorage.setItem('mido_gh_pat', token); } catch (_) {}
 
-      function doCreateApp(switchToBuild) {
-        var cfg = runBuildPrep();
-        if (cfg.sourceType === 'url' && !cfg.url) return;
-        var jsonStr = JSON.stringify(cfg, null, 2);
-        var shellStr = buildShellHtml(cfg);
-        if (configPreviewBox) {
-          configPreviewBox.textContent = jsonStr + '\n\n--- index-shell.html ---\n' + shellStr;
-        }
-        triggerDownload('html-to-apk-config.json', jsonStr, 'application/json');
-        triggerDownload('index-shell.html', shellStr, 'text/html');
-        appendLog('تم توليد ملفات الغلاف والإعدادات (index-shell.html و html-to-apk-config.json).');
-        if (switchToBuild) {
-          openTabById('buildAiTab');
-        }
-        setStatus('تم إنشاء حزمة «' + cfg.appName + '» وتوليد الملفات. راجع سجل البناء وتبويب البناء و AI.', 'ok');
-      }
+        cloudBuildBtn.disabled = true;
+        setStatus('جاري رفع المشروع إلى GitHub Actions لبدء بناء APK...', '');
 
-      if (createAppFromSetupBtn) {
-        createAppFromSetupBtn.addEventListener('click', function () { doCreateApp(true); });
-      }
-      if (stickyCreateAppBtn) {
-        stickyCreateAppBtn.addEventListener('click', function () { doCreateApp(true); });
-      }
-      if (stickyGoBuildTabBtn) {
-        stickyGoBuildTabBtn.addEventListener('click', function () {
-          openTabById('buildAiTab');
-          setStatus('تم فتح تبويب البناء و AI.', 'ok');
-        });
-      }
-      if (quickDlShellBtn) {
-        quickDlShellBtn.addEventListener('click', function () {
-          var cfg = collectProjectConfig();
-          var shellStr = buildShellHtml(cfg);
-          triggerDownload('index-shell.html', shellStr, 'text/html');
-          if (configPreviewBox) configPreviewBox.textContent = shellStr;
-          appendLog('تم توليد index-shell.html');
-          setStatus('تم توليد ملف الغلاف index-shell.html.', 'ok');
-        });
-      }
-      if (runBuildPrepBtn) {
-        runBuildPrepBtn.addEventListener('click', function () { runBuildPrep(); });
-      }
-      if (dlJsonBtn) {
-        dlJsonBtn.addEventListener('click', function () {
-          var cfg = collectProjectConfig();
-          var jsonStr = JSON.stringify(cfg, null, 2);
-          triggerDownload('html-to-apk-config.json', jsonStr, 'application/json');
-          if (configPreviewBox) configPreviewBox.textContent = jsonStr;
-          appendLog('تم توليد html-to-apk-config.json');
-          setStatus('تم توليد ملف إعدادات المشروع.', 'ok');
-        });
-      }
-      if (dlShellBtn) {
-        dlShellBtn.addEventListener('click', function () {
-          var cfg = collectProjectConfig();
-          var shellStr = buildShellHtml(cfg);
-          triggerDownload('index-shell.html', shellStr, 'text/html');
-          if (configPreviewBox) configPreviewBox.textContent = shellStr;
-          appendLog('تم توليد index-shell.html');
-          setStatus('تم توليد ملف الغلاف index-shell.html.', 'ok');
-        });
-      }
-      if (dlCapacitorBtn) {
-        dlCapacitorBtn.addEventListener('click', function () {
-          var cfg = collectProjectConfig();
-          var capStr = buildCapacitorJson(cfg);
-          triggerDownload('capacitor.config.json', capStr, 'application/json');
-          if (configPreviewBox) configPreviewBox.textContent = capStr;
-          appendLog('تم توليد capacitor.config.json');
-          setStatus('تم توليد capacitor.config.json.', 'ok');
-        });
-      }
-      if (dlFinalHtmlBtn) {
-        dlFinalHtmlBtn.addEventListener('click', function () {
-          var cfg = collectProjectConfig();
-          var pasted = directHtmlPaste ? directHtmlPaste.value : '';
-          var htmlFinal = (loadedHtmlContent || pasted || '').trim() ? (loadedHtmlContent || pasted) : buildShellHtml(cfg);
-          triggerDownload('index.html', htmlFinal, 'text/html');
-          appendLog('تم توليد وتحميل index.html');
-          setStatus('تم تحميل ملف index.html النهائي.', 'ok');
-        });
-      }
+        try {
+          await ghPutFile(repo, token, 'capacitor.config.json', utf8ToBase64(buildCapConfig(cfg)), 'Update capacitor.config.json for ' + cfg.appName);
 
-      function buildLocalPlan(q) {
-        var cfg = collectProjectConfig();
-        var lines = [
-          '=== خطة بناء التطبيق (' + cfg.appName + ') ===',
-          '• اسم الحزمة: ' + cfg.packageName + ' | الإصدار: ' + cfg.versionName + ' (' + cfg.versionCode + ')',
-          '• المصدر: ' + (cfg.sourceType === 'url' ? (cfg.url || 'رابط URL') : (cfg.htmlFileName || 'ملف/كود HTML')),
-          '• الصلاحيات: ' + (cfg.permissions.join(', ') || 'لا توجد'),
-          '• إعدادات WebView: JS=' + cfg.webview.javascriptEnabled + ', DOM=' + cfg.webview.domStorageEnabled + ', Splash=' + cfg.webview.splashScreen + ' (' + cfg.webview.splashDurationMs + 'ms)',
-          '• خطوات التجميع: بعد تحميل ملفات المشروع والإعدادات، ضع ملفات الويب داخل مجلد www ثم نفّذ البناء والتوقيع عبر بيئة أندرويد (Gradle / Capacitor / GitHub Actions) لإخراج ملف APK.'
-        ];
-        if (q) lines.push('• سؤالك: "' + q + '"');
-        return lines.join('\n\n');
-      }
-
-      if (autoPlanBtn) {
-        autoPlanBtn.addEventListener('click', function () {
-          var q = aiPromptInput ? aiPromptInput.value.trim() : '';
-          if (aiOutputBox) aiOutputBox.textContent = buildLocalPlan(q);
-          setStatus('تم توليد خطة البناء التلقائية.', 'ok');
-        });
-      }
-
-      if (askAiBtn) {
-        askAiBtn.addEventListener('click', function () {
-          var question = (aiPromptInput && aiPromptInput.value.trim()) || 'اشرح لي خطوات تحويل هذا المشروع إلى APK وتفادي مشاكل WebView';
-          var apiKey = geminiKeyInput ? geminiKeyInput.value.trim() : '';
-          if (!apiKey) {
-            if (aiOutputBox) {
-              aiOutputBox.textContent = buildLocalPlan(question) + '\n\n(أدخل مفتاح Gemini API للحصول على رد مباشر من AI).';
-            }
-            setStatus('تم عرض الرد المحلي المساعد.', 'ok');
-            return;
+          if (cfg.mode === 'zip') {
+            await ghPutFile(repo, token, 'build_project.zip', selectedZipBase64, 'Upload ZIP project: ' + cfg.zipFileName);
+          } else {
+            await ghDeleteIfExists(repo, token, 'build_project.zip');
+            await ghPutFile(repo, token, 'www/index.html', utf8ToBase64(buildHtmlOutput(cfg)), 'Build APK from ' + cfg.mode + ': ' + cfg.appName);
           }
 
-          askAiBtn.disabled = true;
-          if (aiOutputBox) aiOutputBox.textContent = 'جاري التواصل مع مساعد AI...';
-          var cfg = collectProjectConfig();
-          var promptText = [
-            'أنت مساعد تقني عملي لمطوّر تطبيقات يشرح بالعربية الواضحة والعملية.',
-            'بيانات المشروع: ' + JSON.stringify(cfg),
-            'سؤال المستخدم: ' + question
-          ].join('\n');
+          outputBoxEl.textContent = 'تم الإرسال بنجاح إلى: https://github.com/' + repo + '/actions\n\nانتظر حوالي دقيقتين ثم حمّل ملف medo-app-apk من قسم Artifacts.';
+          setStatus('تم إرسال المشروع! افتح صفحة Actions وانتظر علامة الصح الخضراء ثم حمّل medo-app-apk.', 'ok');
+        } catch (err) {
+          outputBoxEl.textContent = String(err && err.message ? err.message : err);
+          setStatus('فشل الإرسال المباشر — تأكد من صحة التوكن وصلاحياته.', 'err');
+        } finally {
+          cloudBuildBtn.disabled = false;
+        }
+      });
 
-          fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(apiKey), {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
-          })
-            .then(function (resp) { return resp.json(); })
-            .then(function (data) {
-              var reply = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
-              if (aiOutputBox) aiOutputBox.textContent = reply || 'تم استلام الرد ولكن لم يظهر نص واضح.';
-              setStatus('تم استلام رد مساعد AI بنجاح.', 'ok');
-            })
-            .catch(function () {
-              if (aiOutputBox) {
-                aiOutputBox.textContent = buildLocalPlan(question) + '\n\nتعذر الاتصال المباشر بواجهة AI الآن.';
-              }
-              setStatus('تعذر الاتصال المباشر بواجهة AI؛ تم عرض الخطة البديلة.', 'err');
-            })
-            .finally(function () {
-              askAiBtn.disabled = false;
-            });
-        });
-      }
+      openActionsBtn.addEventListener('click', function () {
+        var repo = ghRepoEl.value.trim() || 'mahmoudbasem4837-lgtm/mido-html-apk';
+        window.open('https://github.com/' + repo + '/actions', '_blank');
+      });
 
-      refreshPreview();
+      dlHtmlBtn.addEventListener('click', function () {
+        var cfg = getConfig();
+        downloadFile('index.html', buildHtmlOutput(cfg), 'text/html');
+        setStatus('تم تحميل index.html.', 'ok');
+      });
+
+      dlCapBtn.addEventListener('click', function () {
+        var cfg = getConfig();
+        downloadFile('capacitor.config.json', buildCapConfig(cfg), 'application/json');
+        setStatus('تم تحميل capacitor.config.json.', 'ok');
+      });
+
+      copyCmdBtn.addEventListener('click', function () {
+        var cfg = getConfig();
+        var cmd = buildTermuxCommand(cfg);
+        outputBoxEl.textContent = cmd;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(cmd).then(function () {
+            setStatus('تم نسخ أمر Termux.', 'ok');
+          }, function () {
+            setStatus('تم عرض أمر Termux في الصندوق.', 'ok');
+          });
+        }
+      });
+
+      refreshUI();
     })();
   </script>
 </body>
