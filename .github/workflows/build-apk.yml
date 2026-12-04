@@ -44,34 +44,7 @@ jobs:
           echo "ANDROID_HOME=$SDK_DIR" >> $GITHUB_ENV
           echo "ANDROID_SDK_ROOT=$SDK_DIR" >> $GITHUB_ENV
           echo "$SDK_DIR/platform-tools" >> $GITHUB_PATH
-
-          SDKMANAGER=""
-          for candidate in \
-            "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" \
-            "$SDK_DIR/cmdline-tools/16.0/bin/sdkmanager" \
-            "$SDK_DIR/cmdline-tools/12.0/bin/sdkmanager" \
-            "$SDK_DIR/tools/bin/sdkmanager"
-          do
-            if [ -x "$candidate" ]; then
-              SDKMANAGER="$candidate"
-              break
-            fi
-          done
-
-          if [ -z "$SDKMANAGER" ]; then
-            SDKMANAGER=$(find "$SDK_DIR" -name "sdkmanager" -type f 2>/dev/null | head -n 1 || true)
-          fi
-
-          if [ -n "$SDKMANAGER" ]; then
-            chmod +x "$SDKMANAGER"
-            echo "PATH=$(dirname "$SDKMANAGER"):$SDK_DIR/platform-tools:$PATH" >> $GITHUB_ENV
-            yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" --licenses > /dev/null 2>&1 || true
-            "$SDKMANAGER" --sdk_root="$SDK_DIR" "platform-tools" "platforms;android-34" "build-tools;34.0.0" || true
-          else
-            echo "Using existing SDK packages in $SDK_DIR"
-          fi
-
-          ls -la "$SDK_DIR/platforms" || true
+          ls -la "$SDK_DIR" || true
 
       - name: Prepare web source (URL, HTML, or ZIP)
         shell: bash
