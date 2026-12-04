@@ -1,16 +1,15 @@
-name: Build APK from HTML
+name: Build HTML to APK
 
 on:
-  workflow_dispatch:
   push:
-    branches: [ main ]
-
-permissions:
-  contents: read
+    branches:
+      - main
+  workflow_dispatch:
 
 jobs:
-  build-apk:
+  build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -18,29 +17,71 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: '20'
 
       - name: Setup Java
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v4
         with:
-          distribution: "temurin"
-          java-version: "21"
+          distribution: 'temurin'
+          java-version: '17'
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
-        with:
-          accept-android-sdk-licenses: true
-          packages: "platforms;android-34 build-tools;34.0.0 platform-tools"
 
-      - name: Build Android project with Capacitor
+      - name: Prepare web source (ZIP or www)
+        shell: bash
         run: |
-          npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "MedoApp" "com.medo.app" --web-dir www
-          npx cap add android
+          mkdir -p www
+          ZIP_FOUND=$(find . -maxdepth 2 -type f -name "*.zip" | head -n 1 || true)
+          if [ -n "$ZIP_FOUND" ]; then
+            echo "Found ZIP archive: $ZIP_FOUND"
+            rm -rf www/*
+            unzip -o "$ZIP_FOUND" -d www/
+            NESTED_INDEX=$(find www -name "index.html" | head -n 1 || true)
+            if [ -n "$NESTED_INDEX" ] && [ "$NESTED_INDEX" != "www/index.html" ]; then
+              SRC_DIR=$(dirname "$NESTED_INDEX")
+              cp -r "$SRC_DIR"/* www/
+            fi
+          fi
+          if [ ! -f "www/index.html" ]; then
+            echo "<!DOCTYPE html><html><head><meta charset='utf-8'><title>App</title></head><body><h3>Ready</h3></body></html>" > www/index.html
+          fi
+
+      - name: Initialize or sync Capacitor Android project
+        shell: bash
+        run: |
+          if [ ! -f "package.json" ]; then
+            npm init -y
+          fi
+          npm install --no-save @capacitor/core @capacitor/cli @capacitor/android
+
+          APP_ID="com.medo.builderapp"
+          APP_NAME="MedoApp"
+          if [ -f "capacitor.config.json" ]; then
+            PARSED_ID=$(node -e "try{const c=require('./capacitor.config.json');if(c.appId)console.log(c.appId);}catch{}" || true)
+            PARSED_NAME=$(node -e "try{const c=require('./capacitor.config.json');if(c.appName)console.log(c.appName);}catch{}" || true)
+            [ -n "$PARSED_ID" ] && APP_ID="$PARSED_ID"
+            [ -n "$PARSED_NAME" ] && APP_NAME="$PARSED_NAME"
+          else
+            cat << JSONEOF > capacitor.config.json
+          {
+            "appId": "${APP_ID}",
+            "appName": "${APP_NAME}",
+            "webDir": "www",
+            "server": {
+              "androidScheme": "https"
+            }
+          }
+          JSONEOF
+          fi
+
+          if [ ! -d "android" ]; then
+            npx cap add android "$APP_NAME" "$APP_ID"
+          fi
           npx cap sync android
 
-      - name: Assemble APK
+      - name: Build Debug APK
+        shell: bash
         run: |
           cd android
           chmod +x gradlew
@@ -51,3 +92,4 @@ jobs:
         with:
           name: medo-app-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
