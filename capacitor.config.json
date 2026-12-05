@@ -1,6 +1,6 @@
 {
-  "appId": "com.mpdo.app",
-  "appName": "منصه الفرينسيسكان",
+  "appId": "com.medo.htmltoapk",
+  "appName": "تطبيقي",
   "webDir": "www",
   "server": {
     "androidScheme": "https"
