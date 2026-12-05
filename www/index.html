@@ -3,296 +3,569 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>محوّل HTML / ZIP / رابط إلى APK</title>
+  <title>روبوت الذكاء الاصطناعي الحي</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    html, body { margin: 0; padding: 0; min-height: 100%; background: #070c16; color: #f1f5f9; }
-    .wrap { max-width: 540px; margin: 0 auto; padding: 18px 14px 36px; }
-    .card { background: #10192b; border: 1px solid #243454; border-radius: 20px; padding: 18px; }
-    h1 { margin: 0 0 6px; font-size: 1.3rem; font-weight: 900; }
-    .sub { margin: 0 0 16px; color: #94a3b8; font-size: 0.88rem; line-height: 1.5; }
-    .field { margin-bottom: 12px; }
-    label { display: block; font-size: 0.82rem; color: #cbd5e1; font-weight: 700; margin-bottom: 6px; }
-    select, input, textarea {
-      width: 100%; padding: 11px 12px; border-radius: 12px;
-      border: 1px solid #293b5e; background: #090f1d; color: #fff; font-size: 0.92rem;
+    html, body {
+      margin: 0; padding: 0; min-height: 100%;
+      background: radial-gradient(circle at 50% 25%, #1d3557 0%, #0b132b 48%, #050811 100%);
+      color: #f8fafc; overflow-x: hidden;
     }
-    textarea { min-height: 110px; font-family: monospace; resize: vertical; }
-    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .btn-main {
-      width: 100%; margin-top: 8px; padding: 14px; border: 0; border-radius: 14px;
-      background: linear-gradient(135deg, #2563eb, #7c3aed);
-      color: #fff; font-size: 1rem; font-weight: 900; cursor: pointer;
+    .screen {
+      max-width: 520px; margin: 0 auto; min-height: 100vh;
+      padding: 14px 14px 86px; display: flex; flex-direction: column; justify-content: space-between;
+      position: relative;
     }
-    .btn-main:disabled { opacity: 0.55; cursor: not-allowed; }
-    .status-box {
-      margin-top: 14px; padding: 12px; border-radius: 12px;
-      background: #090f1d; border: 1px solid #1e2d4a;
-      font-size: 0.86rem; color: #cbd5e1; line-height: 1.55; white-space: pre-line;
+    .top-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(148, 163, 184, 0.25);
+      backdrop-filter: blur(10px); border-radius: 18px; padding: 8px 12px; z-index: 5;
     }
-    .download-panel {
-      margin-top: 14px; padding: 14px; border-radius: 14px;
-      background: rgba(22, 163, 74, 0.14); border: 1px solid rgba(34, 197, 94, 0.5);
-      display: none; text-align: center;
+    .brand { font-weight: 900; font-size: 0.95rem; color: #e0f2fe; }
+    .lang-picker {
+      background: rgba(9, 14, 26, 0.9); color: #fff;
+      border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 12px;
+      padding: 6px 10px; font-size: 0.85rem; font-weight: 700; cursor: pointer;
     }
-    .download-panel.show { display: block; }
-    .dl-title { font-weight: 900; color: #4ade80; font-size: 0.98rem; margin-bottom: 10px; }
-    .btn-download {
-      display: block; width: 100%; text-decoration: none;
-      padding: 14px; border-radius: 12px;
-      background: linear-gradient(135deg, #16a34a, #22c55e);
-      color: #fff; font-weight: 900; font-size: 1.02rem;
+
+    .scene {
+      position: relative; flex: 1; display: grid;
+      grid-template-columns: 1.25fr 0.95fr; align-items: center;
+      gap: 10px; padding: 10px 0;
+    }
+
+    .perm-card {
+      background: rgba(15, 23, 42, 0.76);
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      border-radius: 18px; padding: 10px 12px;
+      backdrop-filter: blur(8px); cursor: pointer;
+      transition: transform 0.18s, border-color 0.2s, box-shadow 0.2s;
+      user-select: none;
+    }
+    .perm-card:active { transform: scale(0.97); }
+    .perm-card.active-perm {
+      border-color: #34d399;
+      box-shadow: 0 0 18px rgba(52, 211, 153, 0.28);
+    }
+    .perm-title { font-size: 0.88rem; font-weight: 800; color: #f8fafc; line-height: 1.3; }
+    .perm-sub { font-size: 0.74rem; color: #94a3b8; margin-top: 2px; }
+
+    .cam-slot { text-align: center; margin-bottom: 10px; }
+    .cam-ring {
+      width: 64px; height: 64px; margin: 0 auto 6px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #38bdf8, #1e293b 70%);
+      border: 3px solid #bae6fd; display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem; box-shadow: 0 0 22px rgba(56, 189, 248, 0.45);
+    }
+
+    .side-stack { display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
+    .side-item {
+      background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 16px; padding: 9px 10px; text-align: center; cursor: pointer;
+      backdrop-filter: blur(8px); transition: transform 0.18s, border-color 0.2s;
+      user-select: none;
+    }
+    .side-item:active { transform: scale(0.97); }
+    .side-item.active-perm { border-color: #34d399; box-shadow: 0 0 14px rgba(52, 211, 153, 0.25); }
+    .side-icon { font-size: 1.35rem; display: block; margin-bottom: 3px; }
+    .side-label { font-size: 0.78rem; font-weight: 800; color: #f1f5f9; display: block; line-height: 1.25; }
+    .side-hint { font-size: 0.68rem; color: #94a3b8; display: block; margin-top: 2px; }
+
+    .robot-wrap {
+      position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .robot-aura {
+      position: absolute; width: 220px; height: 220px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.28) 0%, rgba(56, 189, 248, 0) 70%);
+      filter: blur(8px); pointer-events: none; transition: transform 0.25s, background 0.25s;
+    }
+    .live-robot {
+      width: 215px; max-width: 100%; height: auto;
+      position: relative; z-index: 2;
+      filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.65));
+      animation: breatheFloat 3.2s ease-in-out infinite;
+      transform-origin: bottom center;
+      transition: transform 0.2s, filter 0.2s;
+    }
+    @keyframes breatheFloat {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-8px) scale(1.02); }
+    }
+    .live-robot.is-speaking {
+      animation: talkPulse 0.45s ease-in-out infinite alternate;
+      filter: drop-shadow(0 0 24px rgba(56, 189, 248, 0.85));
+    }
+    @keyframes talkPulse {
+      0% { transform: translateY(-4px) scale(1.01) rotate(-1deg); }
+      100% { transform: translateY(-9px) scale(1.045) rotate(1deg); }
+    }
+    .live-robot.is-listening {
+      filter: drop-shadow(0 0 22px rgba(52, 211, 153, 0.85));
+    }
+    .robot-bubble {
+      margin-top: 8px; max-width: 260px; z-index: 3;
+      background: rgba(15, 23, 42, 0.88); border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 16px; padding: 8px 12px; font-size: 0.82rem; line-height: 1.45;
+      color: #e2e8f0; text-align: center; backdrop-filter: blur(8px);
+    }
+
+    .cam-preview {
+      display: none; position: fixed; top: 72px; left: 14px; width: 120px; height: 150px;
+      border-radius: 16px; overflow: hidden; border: 2px solid #38bdf8;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.6); z-index: 20; background: #000;
+    }
+    .cam-preview.show { display: block; }
+    .cam-preview video { width: 100%; height: 100%; object-fit: cover; }
+
+    .chat-strip {
+      max-height: 110px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;
+      margin-bottom: 8px; padding: 0 2px;
+    }
+    .bubble {
+      padding: 7px 11px; border-radius: 14px; font-size: 0.82rem; line-height: 1.45; max-width: 86%;
+      backdrop-filter: blur(6px);
+    }
+    .bubble.bot { background: rgba(30, 41, 59, 0.88); align-self: flex-start; border: 1px solid rgba(148, 163, 184, 0.25); }
+    .bubble.user { background: rgba(37, 99, 235, 0.9); align-self: flex-end; color: #fff; }
+
+    .composer {
+      position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+      width: calc(100% - 28px); max-width: 492px;
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(15, 23, 42, 0.88); border: 1px solid rgba(148, 163, 184, 0.35);
+      backdrop-filter: blur(12px); border-radius: 999px; padding: 6px 8px 6px 14px;
+      z-index: 25;
+    }
+    .composer input {
+      flex: 1; background: transparent; border: 0; outline: none;
+      color: #fff; font-size: 0.92rem;
+    }
+    .send-arrow {
+      width: 38px; height: 38px; border-radius: 50%; border: 0;
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      color: #fff; font-size: 1.1rem; font-weight: 900; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .drawer {
+      display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(6px); z-index: 40; align-items: center; justify-content: center; padding: 16px;
+    }
+    .drawer.open { display: flex; }
+    .drawer-box {
+      width: 100%; max-width: 420px; background: #0f172a;
+      border: 1px solid #334155; border-radius: 22px; padding: 16px;
+    }
+    .drawer-box h3 { margin: 0 0 12px; font-size: 1rem; }
+    .drawer-field { margin-bottom: 10px; }
+    .drawer-field label { display: block; font-size: 0.78rem; color: #94a3b8; margin-bottom: 4px; }
+    .drawer-field input, .drawer-field select {
+      width: 100%; background: #090e1a; border: 1px solid #334155;
+      color: #fff; border-radius: 10px; padding: 9px 10px; font-size: 0.85rem;
+    }
+    .drawer-close {
+      width: 100%; padding: 10px; border-radius: 12px; border: 0;
+      background: #2563eb; color: #fff; font-weight: 800; cursor: pointer;
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="card">
-      <h1>محوّل HTML / ZIP / الرابط إلى APK</h1>
-      <p class="sub">ارفع ملف HTML أو ملف مضغوط ZIP أو اكتب رابط موقع، وحدّد اسم التطبيق واسم الحزمة لكل تطبيق جديد، ثم اضغط تحويل وانتظر زر التحميل المباشر هنا.</p>
+  <div class="screen">
+    <div class="top-header">
+      <div class="brand">🤖 روبوت الذكاء</div>
+      <select class="lang-picker" id="langSelect" aria-label="اختر اللغة">
+        <option value="ar-SA">العربية</option>
+        <option value="en-US">English</option>
+        <option value="fr-FR">Français</option>
+        <option value="es-ES">Español</option>
+      </select>
+    </div>
 
-      <div class="grid2">
-        <div class="field">
-          <label>نوع الملف أو المصدر</label>
-          <select id="modeSelect">
-            <option value="html">ملف / كود HTML</option>
-            <option value="zip">ملف مضغوط (ZIP)</option>
-            <option value="url">رابط موقع (URL)</option>
-          </select>
+    <div class="scene">
+      <div>
+        <div class="cam-slot" id="camTrigger">
+          <div class="cam-ring">📷</div>
+          <div class="perm-card" id="camCard">
+            <div class="perm-title">هل السماح بالكاميرا؟</div>
+            <div class="perm-sub" id="camSub">(Camera Access?) • اضغط للرؤية</div>
+          </div>
         </div>
-        <div class="field">
-          <label>اسم التطبيق (App Name)</label>
-          <input id="appName" type="text" value="ModoApp" />
-        </div>
-      </div>
 
-      <div class="field">
-        <label>اسم الحزمة / Package ID (غيّره لكل تطبيق جديد)</label>
-        <input id="packageId" type="text" value="com.modo.app1" placeholder="مثال: com.modo.app2" />
-      </div>
-
-      <div class="field" id="htmlBox">
-        <label>اختر ملف HTML أو الصق الكود</label>
-        <input id="htmlFile" type="file" accept=".html,.htm" style="margin-bottom:8px;" />
-        <textarea id="htmlText" placeholder="<!DOCTYPE html>..."></textarea>
-      </div>
-
-      <div class="field" id="zipBox" style="display:none;">
-        <label>اختر ملف ZIP</label>
-        <input id="zipFile" type="file" accept=".zip,application/zip" />
-      </div>
-
-      <div class="field" id="urlBox" style="display:none;">
-        <label>رابط الموقع (URL)</label>
-        <input id="urlInput" type="url" placeholder="https://example.com" />
-      </div>
-
-      <div class="grid2">
-        <div class="field">
-          <label>المستودع (Owner/Repo)</label>
-          <input id="ghRepo" type="text" value="mahmoudbasem4837-lgtm/mido-html-apk" />
-        </div>
-        <div class="field">
-          <label>الفرع (Branch)</label>
-          <input id="ghBranch" type="text" value="main" />
+        <div class="robot-wrap">
+          <div class="robot-aura" id="robotAura"></div>
+          <img
+            id="robotImg"
+            class="live-robot"
+            alt="شخصية الروبوت الحية"
+            src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 540'%3E%3Cg stroke='%23090d16' stroke-width='8' stroke-linejoin='round' stroke-linecap='round'%3E%3Crect x='26' y='132' width='34' height='84' rx='16' fill='%230d4f6b'/%3E%3Crect x='300' y='132' width='34' height='84' rx='16' fill='%230d4f6b'/%3E%3Crect x='46' y='120' width='22' height='108' rx='10' fill='%23176c8c'/%3E%3Crect x='292' y='120' width='22' height='108' rx='10' fill='%23176c8c'/%3E%3Cpath d='M68 178 C68 62, 292 62, 292 178 C292 248, 250 282, 180 282 C110 282, 68 248, 68 178 Z' fill='%23f8fafc'/%3E%3Cpath d='M138 78 L132 104 M222 78 L228 104' stroke='%23090d16' stroke-width='7'/%3E%3Crect x='84' y='104' width='192' height='142' rx='38' fill='%230a2c3d'/%3E%3Cpath d='M102 122 Q180 108 258 122' fill='none' stroke='%2338bdf8' stroke-opacity='0.35' stroke-width='6'/%3E%3Cellipse cx='136' cy='174' rx='18' ry='32' fill='%2322d3ee'/%3E%3Cellipse cx='224' cy='174' rx='18' ry='32' fill='%2322d3ee'/%3E%3Cellipse cx='131' cy='162' rx='6' ry='10' fill='%23e0f2fe' stroke='none'/%3E%3Cellipse cx='219' cy='162' rx='6' ry='10' fill='%23e0f2fe' stroke='none'/%3E%3Cpath d='M110 296 L250 296 L264 402 L96 402 Z' fill='%23f8fafc'/%3E%3Cpath d='M138 320 L222 320 L234 358 L180 384 L126 358 Z' fill='%2338bdf8'/%3E%3Cellipse cx='162' cy='340' rx='6' ry='9' fill='%23e0f2fe' stroke='none'/%3E%3Ccircle cx='96' cy='316' r='24' fill='%23e2e8f0'/%3E%3Ccircle cx='264' cy='316' r='24' fill='%23e2e8f0'/%3E%3Crect x='74' y='336' width='34' height='68' rx='14' fill='%23165b75'/%3E%3Crect x='252' y='336' width='34' height='68' rx='14' fill='%23165b75'/%3E%3Cpath d='M74 352 H108 M74 368 H108 M74 384 H108 M252 352 H286 M252 368 H286 M252 384 H286' stroke='%23090d16' stroke-width='6'/%3E%3Cpath d='M76 406 C60 416, 62 440, 84 442 C98 442, 108 428, 104 406 Z' fill='%23f8fafc'/%3E%3Cpath d='M284 406 C300 416, 298 440, 276 442 C262 442, 252 428, 256 406 Z' fill='%23f8fafc'/%3E%3Crect x='116' y='404' width='46' height='86' rx='14' fill='%23165b75'/%3E%3Crect x='198' y='404' width='46' height='86' rx='14' fill='%23165b75'/%3E%3Cpath d='M116 422 H162 M116 440 H162 M116 458 H162 M198 422 H244 M198 440 H244 M198 458 H244' stroke='%23090d16' stroke-width='6'/%3E%3Cellipse cx='122' cy='454' rx='11' ry='22' fill='%2322d3ee'/%3E%3Cellipse cx='238' cy='454' rx='11' ry='22' fill='%2322d3ee'/%3E%3Cpath d='M104 484 C96 508, 118 524, 156 520 C168 518, 166 492, 152 484 Z' fill='%23f8fafc'/%3E%3Cpath d='M256 484 C264 508, 242 524, 204 520 C192 518, 194 492, 208 484 Z' fill='%23f8fafc'/%3E%3C/g%3E%3C/svg%3E"
+          />
+          <div class="robot-bubble" id="robotBubble">أهلاً بك! ما اللغة التي تحب أن أتحدث بها معك؟</div>
         </div>
       </div>
 
-      <div class="field">
-        <label>رمز GitHub Token</label>
-        <input id="ghToken" type="password" placeholder="الصق التوكن هنا" />
+      <div class="side-stack">
+        <div class="side-item" id="settingsTrigger">
+          <span class="side-icon">⚙️</span>
+          <span class="side-label">من الإعدادات</span>
+          <span class="side-hint">(From Settings)</span>
+        </div>
+
+        <div class="side-item" id="micTrigger">
+          <span class="side-icon">🎤</span>
+          <span class="side-label">السماح بالمايك؟</span>
+          <span class="side-hint" id="micHint">(Mic Access?)</span>
+        </div>
+
+        <div class="side-item active-perm" id="speakerTrigger">
+          <span class="side-icon">🔊</span>
+          <span class="side-label">السماح بالسماعة؟</span>
+          <span class="side-hint" id="speakerHint">(Speaker Access?) • مفعّل</span>
+        </div>
       </div>
+    </div>
 
-      <button class="btn-main" id="convertBtn">⚡ تحويل إلى APK</button>
+    <div class="chat-strip" id="chatStrip"></div>
 
-      <div class="status-box" id="statusBox">جاهز. ضع الملف أو الرابط واضغط "تحويل إلى APK".</div>
+    <div class="composer">
+      <input id="chatInput" type="text" placeholder="Chat..." autocomplete="off" />
+      <button class="send-arrow" id="sendArrow" aria-label="إرسال">➤</button>
+    </div>
+  </div>
 
-      <div class="download-panel" id="downloadPanel">
-        <div class="dl-title" id="dlFileName">ملف APK جاهز للتحميل</div>
-        <a class="btn-download" id="downloadBtn" href="#" download>📲 تحميل ملف APK الآن</a>
+  <div class="cam-preview" id="camPreview">
+    <video id="videoEl" autoplay playsinline muted></video>
+  </div>
+  <input id="camFallbackInput" type="file" accept="image/*" capture="environment" style="display:none;" />
+  <canvas id="snapCanvas" style="display:none;"></canvas>
+  <audio id="fallbackAudio" style="display:none;"></audio>
+
+  <div class="drawer" id="settingsDrawer">
+    <div class="drawer-box">
+      <h3>⚙️ إعدادات الروبوت والصوت</h3>
+      <div class="drawer-field">
+        <label>صوت النظام المتاح (Voice)</label>
+        <select id="voiceSelect"></select>
       </div>
+      <div class="drawer-field">
+        <label>مفتاح OpenRouter API</label>
+        <input id="apiKeyInput" type="password" value="Sk-or-v1-9ad18b3661d37e93eab44d07a9f23ea119a6b7dc6af9dc6fb9a7b2813e27777c" />
+      </div>
+      <div class="drawer-field">
+        <label>الموديل (Model)</label>
+        <input id="modelInput" type="text" value="openrouter/free" />
+      </div>
+      <button class="drawer-close" id="closeDrawer">حفظ وإغلاق</button>
     </div>
   </div>
 
   <script>
-    const modeSelect = document.getElementById("modeSelect");
-    const htmlBox = document.getElementById("htmlBox");
-    const zipBox = document.getElementById("zipBox");
-    const urlBox = document.getElementById("urlBox");
-    const statusBox = document.getElementById("statusBox");
-    const downloadPanel = document.getElementById("downloadPanel");
-    const downloadBtn = document.getElementById("downloadBtn");
-    const dlFileName = document.getElementById("dlFileName");
-    const convertBtn = document.getElementById("convertBtn");
-    let watchTimer = null;
+    const langSelect = document.getElementById("langSelect");
+    const voiceSelect = document.getElementById("voiceSelect");
+    const robotImg = document.getElementById("robotImg");
+    const robotAura = document.getElementById("robotAura");
+    const robotBubble = document.getElementById("robotBubble");
+    const chatStrip = document.getElementById("chatStrip");
+    const chatInput = document.getElementById("chatInput");
+    const sendArrow = document.getElementById("sendArrow");
 
-    modeSelect.onchange = () => {
-      const v = modeSelect.value;
-      htmlBox.style.display = v === "html" ? "block" : "none";
-      zipBox.style.display = v === "zip" ? "block" : "none";
-      urlBox.style.display = v === "url" ? "block" : "none";
+    const camTrigger = document.getElementById("camTrigger");
+    const camCard = document.getElementById("camCard");
+    const camSub = document.getElementById("camSub");
+    const camPreview = document.getElementById("camPreview");
+    const videoEl = document.getElementById("videoEl");
+    const camFallbackInput = document.getElementById("camFallbackInput");
+    const snapCanvas = document.getElementById("snapCanvas");
+    const fallbackAudio = document.getElementById("fallbackAudio");
+
+    const settingsTrigger = document.getElementById("settingsTrigger");
+    const settingsDrawer = document.getElementById("settingsDrawer");
+    const closeDrawer = document.getElementById("closeDrawer");
+
+    const micTrigger = document.getElementById("micTrigger");
+    const micHint = document.getElementById("micHint");
+    const speakerTrigger = document.getElementById("speakerTrigger");
+    const speakerHint = document.getElementById("speakerHint");
+
+    const apiKeyInput = document.getElementById("apiKeyInput");
+    const modelInput = document.getElementById("modelInput");
+
+    let speakerAllowed = true;
+    let userInteracted = false;
+    let pendingSpeakText = null;
+    let availableVoices = [];
+    let camStream = null;
+    let history = [];
+
+    const langPrompts = {
+      "ar-SA": "أهلاً بك! ما اللغة التي تحب أن أتحدث بها معك؟ ويمكنني سماعك، التحدث معك، ورؤية ما أمام الكاميرا!",
+      "en-US": "Hello! What language would you like me to speak? I can listen, talk, and see through the camera!",
+      "fr-FR": "Bonjour ! Quelle langue voulez-vous que j'utilise ? Je peux écouter, parler et voir par la caméra !",
+      "es-ES": "¡Hola! ¿Qué idioma quieres que hable? ¡Puedo escuchar, hablar y ver por la cámara!"
     };
 
-    document.getElementById("htmlFile").onchange = async (e) => {
-      const file = e.target.files[0];
-      if (file) document.getElementById("htmlText").value = await file.text();
-    };
-
-    function bytesToBase64(bytes) {
-      let bin = "";
-      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-      return btoa(bin);
-    }
-
-    function strToBase64(str) {
-      return bytesToBase64(new TextEncoder().encode(str));
-    }
-
-    function buildUrlPage(targetUrl, title) {
-      return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>${title}</title><style>html,body,iframe{margin:0;padding:0;width:100%;height:100%;border:0;overflow:hidden;background:#000}</style></head><body><iframe src="${targetUrl}" allow="autoplay; fullscreen; camera; microphone" allowfullscreen></iframe></body></html>`;
-    }
-
-    function sanitizePackageId(raw) {
-      const cleaned = (raw || "com.modo.app")
-        .toLowerCase()
-        .replace(/[^a-z0-9._]/g, "")
-        .replace(/^\.+|\.+$/g, "");
-      return cleaned.includes(".") ? cleaned : `com.modo.${cleaned || "app"}`;
-    }
-
-    async function pushToRepo(repo, branch, token, path, base64Data, commitMsg) {
-      const url = `https://api.github.com/repos/${repo}/contents/${path}`;
-      let sha;
-      const getRes = await fetch(`${url}?ref=${encodeURIComponent(branch)}`, {
-        headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" }
+    function loadVoices() {
+      if (!("speechSynthesis" in window)) return;
+      availableVoices = window.speechSynthesis.getVoices() || [];
+      voiceSelect.innerHTML = "";
+      availableVoices.forEach((v, idx) => {
+        const opt = document.createElement("option");
+        opt.value = String(idx);
+        opt.textContent = `${v.name} (${v.lang})`;
+        voiceSelect.appendChild(opt);
       });
-      if (getRes.ok) { const info = await getRes.json(); sha = info.sha; }
-      const putRes = await fetch(url, {
-        method: "PUT",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          Accept: "application/vnd.github+json",
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ message: commitMsg, content: base64Data, branch, ...(sha ? { sha } : {}) })
-      });
-      if (!putRes.ok) throw new Error(`فشل الرفع (${putRes.status}): ${await putRes.text()}`);
+      const langPrefix = (langSelect.value || "ar").split("-")[0].toLowerCase();
+      const matchedIdx = availableVoices.findIndex(v => (v.lang || "").toLowerCase().startsWith(langPrefix));
+      if (matchedIdx >= 0) voiceSelect.value = String(matchedIdx);
     }
 
-    async function getApkDownloadInfo(repo, token) {
-      const relRes = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
-        headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" }
-      });
-      if (relRes.ok) {
-        const rel = await relRes.json();
-        const apkAsset = (rel.assets || []).find(a => a.name && a.name.toLowerCase().endsWith(".apk"));
-        if (apkAsset) return { url: apkAsset.browser_download_url, name: apkAsset.name };
-      }
-      return null;
+    if ("speechSynthesis" in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
     }
 
-    async function watchBuild(repo, token, startTimeMs) {
-      try {
-        const runsRes = await fetch(`https://api.github.com/repos/${repo}/actions/runs?per_page=3`, {
-          headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" }
-        });
-        if (!runsRes.ok) {
-          watchTimer = setTimeout(() => watchBuild(repo, token, startTimeMs), 7000);
+    function pushBubble(role, text) {
+      const el = document.createElement("div");
+      el.className = `bubble ${role}`;
+      el.textContent = text;
+      chatStrip.appendChild(el);
+      chatStrip.scrollTop = chatStrip.scrollHeight;
+    }
+
+    function setSpeakingVisual(active) {
+      robotImg.classList.toggle("is-speaking", active);
+      robotAura.style.transform = active ? "scale(1.18)" : "scale(1)";
+    }
+
+    function playFallbackAudio(text) {
+      const tlLang = (langSelect.value || "ar").split("-")[0] || "ar";
+      const chunks = text.match(/.{1,160}(\s|$)/g) || [text];
+      let i = 0;
+
+      const playNext = () => {
+        if (!speakerAllowed || i >= chunks.length) {
+          setSpeakingVisual(false);
           return;
         }
-        const data = await runsRes.json();
-        const runs = data.workflow_runs || [];
-        const run = runs.find(r => new Date(r.created_at).getTime() >= startTimeMs - 15000) || runs[0];
+        const chunk = chunks[i++].trim();
+        if (!chunk) return playNext();
+        setSpeakingVisual(true);
+        fallbackAudio.src = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(tlLang)}&q=${encodeURIComponent(chunk)}`;
+        fallbackAudio.onended = playNext;
+        fallbackAudio.onerror = () => setSpeakingVisual(false);
+        fallbackAudio.play().catch(() => setSpeakingVisual(false));
+      };
 
-        if (!run) {
-          statusBox.textContent = "⏳ في انتظار بدء عملية البناء في GitHub...";
-          watchTimer = setTimeout(() => watchBuild(repo, token, startTimeMs), 7000);
-          return;
-        }
-
-        if (run.status !== "completed") {
-          statusBox.textContent = `⏳ جاري تحويل الملف وبناء APK في GitHub...\nالحالة الحالية: ${run.status}\nانتظر هنا، أول ما يخلص هيظهر لك زر التحميل تحت على طول.`;
-          watchTimer = setTimeout(() => watchBuild(repo, token, startTimeMs), 7000);
-          return;
-        }
-
-        convertBtn.disabled = false;
-
-        if (run.conclusion === "success") {
-          const apkInfo = await getApkDownloadInfo(repo, token);
-          if (apkInfo) {
-            dlFileName.textContent = `✅ تم تجهيز الملف: ${apkInfo.name}`;
-            downloadBtn.href = apkInfo.url;
-            downloadBtn.setAttribute("download", apkInfo.name);
-            downloadPanel.classList.add("show");
-            statusBox.textContent = "✅ اكتمل بناء ملف APK بنجاح! اضغط زر التحميل بالأسفل لتنزيله على الموبايل.";
-          } else {
-            dlFileName.textContent = "✅ اكتمل البناء بنجاح!";
-            downloadBtn.href = `https://github.com/${repo}/actions/runs/${run.id}`;
-            downloadBtn.removeAttribute("download");
-            downloadPanel.classList.add("show");
-            statusBox.textContent = "✅ اكتمل البناء بنجاح! افتح زر التحميل للوصول للملف.";
-          }
-        } else {
-          statusBox.textContent = `❌ فشل البناء (${run.conclusion}). تأكد من صحة الملف أو الرابط وجرّب مرة أخرى.`;
-        }
-      } catch (err) {
-        statusBox.textContent = `خطأ أثناء متابعة البناء: ${err.message}`;
-        convertBtn.disabled = false;
-      }
+      playNext();
     }
 
-    convertBtn.onclick = async () => {
-      const repo = document.getElementById("ghRepo").value.trim();
-      const branch = document.getElementById("ghBranch").value.trim() || "main";
-      const token = document.getElementById("ghToken").value.trim();
-      const appName = (document.getElementById("appName").value.trim() || "ModoApp").replace(/[^a-zA-Z0-9 _-]/g, "").trim() || "ModoApp";
-      const pkgId = sanitizePackageId(document.getElementById("packageId").value.trim());
-
-      if (!repo || !token) {
-        statusBox.textContent = "أدخل اسم المستودع ورمز GitHub Token أولاً.";
+    function speakText(text) {
+      robotBubble.textContent = text;
+      if (!speakerAllowed) return;
+      if (!userInteracted) {
+        pendingSpeakText = text;
         return;
       }
 
-      clearTimeout(watchTimer);
-      downloadPanel.classList.remove("show");
-      convertBtn.disabled = true;
-      statusBox.textContent = "جاري رفع المصدر وإعدادات التطبيق إلى GitHub...";
-      const startedAt = Date.now();
+      const hasVoices = "speechSynthesis" in window && (window.speechSynthesis.getVoices() || []).length > 0;
+      if (hasVoices) {
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = langSelect.value;
+          const chosen = availableVoices[Number(voiceSelect.value)];
+          if (chosen) utter.voice = chosen;
+          utter.rate = 1.0;
+          utter.pitch = 1.05;
+          utter.onstart = () => setSpeakingVisual(true);
+          utter.onend = () => setSpeakingVisual(false);
+          utter.onerror = () => playFallbackAudio(text);
+          window.speechSynthesis.speak(utter);
+          return;
+        } catch (_) {}
+      }
 
-      try {
-        const capConfig = JSON.stringify({
-          appId: pkgId,
-          appName: appName,
-          webDir: "www",
-          server: { androidScheme: "https" }
-        }, null, 2);
+      playFallbackAudio(text);
+    }
 
-        const mode = modeSelect.value;
-        if (mode === "html") {
-          const code = document.getElementById("htmlText").value.trim();
-          if (!code) { convertBtn.disabled = false; statusBox.textContent = "اختر ملف HTML أو الصق كود HTML أولاً."; return; }
-          await pushToRepo(repo, branch, token, "www/index.html", strToBase64(code), `Build APK from HTML (${appName})`);
-        } else if (mode === "zip") {
-          const zFile = document.getElementById("zipFile").files[0];
-          if (!zFile) { convertBtn.disabled = false; statusBox.textContent = "اختر ملف ZIP أولاً."; return; }
-          const buf = await zFile.arrayBuffer();
-          await pushToRepo(repo, branch, token, "www/bundle.zip", bytesToBase64(new Uint8Array(buf)), `Build APK from ZIP (${appName})`);
-        } else if (mode === "url") {
-          const targetUrl = document.getElementById("urlInput").value.trim();
-          if (!targetUrl) { convertBtn.disabled = false; statusBox.textContent = "اكتب رابط الموقع أولاً."; return; }
-          await pushToRepo(repo, branch, token, "www/index.html", strToBase64(buildUrlPage(targetUrl, appName)), `Build APK from URL (${appName})`);
-        }
+    function unlockAudioOnce() {
+      if (userInteracted) return;
+      userInteracted = true;
+      loadVoices();
+      if (pendingSpeakText) {
+        const msg = pendingSpeakText;
+        pendingSpeakText = null;
+        speakText(msg);
+      }
+    }
 
-        await pushToRepo(repo, branch, token, "capacitor.config.json", strToBase64(capConfig), `Configure ${appName} (${pkgId})`);
+    document.addEventListener("pointerdown", unlockAudioOnce, { once: true });
+    document.addEventListener("keydown", unlockAudioOnce, { once: true });
 
-        statusBox.textContent = "⏳ تم إرسال الملف واسم التطبيق والحزمة! التطبيق يتابع GitHub الآن وسيظهر لك زر تحميل ملف الـ APK هنا بمجرد انتهائه.";
-        watchTimer = setTimeout(() => watchBuild(repo, token, startedAt), 5000);
-      } catch (err) {
-        convertBtn.disabled = false;
-        statusBox.textContent = err.message;
+    langSelect.onchange = () => {
+      unlockAudioOnce();
+      loadVoices();
+      const greeting = langPrompts[langSelect.value] || langPrompts["ar-SA"];
+      pushBubble("bot", greeting);
+      speakText(greeting);
+    };
+
+    settingsTrigger.onclick = () => {
+      unlockAudioOnce();
+      loadVoices();
+      settingsDrawer.classList.add("open");
+    };
+    closeDrawer.onclick = () => settingsDrawer.classList.remove("open");
+
+    speakerTrigger.onclick = () => {
+      unlockAudioOnce();
+      speakerAllowed = !speakerAllowed;
+      speakerTrigger.classList.toggle("active-perm", speakerAllowed);
+      speakerHint.textContent = speakerAllowed ? "(Speaker Access?) • مفعّل" : "(Speaker Access?) • مكتوم";
+      if (!speakerAllowed) {
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        fallbackAudio.pause();
+        setSpeakingVisual(false);
+      } else {
+        speakText("تم تفعيل السماعة!");
       }
     };
+
+    camFallbackInput.onchange = (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const dataUrl = reader.result;
+        const prompt = langSelect.value.startsWith("ar")
+          ? "انظر إلى هذه الصورة وتحدث معي كروبوت ذكي ومرح. إذا رأيت طعاماً أو شيئاً مثيراً للاهتمام علّق عليه مثل: إيه ده؟ بتاكل إيه؟"
+          : "Look at this image and react naturally and playfully like a friendly AI robot.";
+        pushBubble("user", "📷 [صورة من الكاميرا]");
+        await sendToOpenRouter(prompt, dataUrl);
+      };
+      reader.readAsDataURL(file);
+    };
+
+    camTrigger.onclick = async () => {
+      unlockAudioOnce();
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          camFallbackInput.click();
+          return;
+        }
+        if (!camStream) {
+          camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+          videoEl.srcObject = camStream;
+          camPreview.classList.add("show");
+          camCard.classList.add("active-perm");
+          camSub.textContent = "الكاميرا مفعّلة • اضغط للرؤية";
+          speakText("تم السماح بالكاميرا! اضغط مرة ثانية لأرى ما أمامك.");
+          return;
+        }
+        snapCanvas.width = videoEl.videoWidth || 640;
+        snapCanvas.height = videoEl.videoHeight || 480;
+        snapCanvas.getContext("2d").drawImage(videoEl, 0, 0, snapCanvas.width, snapCanvas.height);
+        const frame = snapCanvas.toDataURL("image/jpeg", 0.72);
+        const prompt = langSelect.value.startsWith("ar")
+          ? "انظر إلى ما في الكاميرا وتحدث معي كروبوت ذكي ومرح. إذا رأيت طعاماً أو شيئاً مثيراً للاهتمام علّق عليه مثل: إيه ده؟ بتاكل إيه؟"
+          : "Look through the camera and react naturally and playfully like a friendly AI robot.";
+        pushBubble("user", "📷 [لقطة من الكاميرا]");
+        await sendToOpenRouter(prompt, frame);
+      } catch (err) {
+        camSub.textContent = "فتح كاميرا الجهاز...";
+        camFallbackInput.click();
+      }
+    };
+
+    micTrigger.onclick = () => {
+      unlockAudioOnce();
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        speakText("الميكروفون المباشر غير مدعوم هنا، اكتب رسالتك في الأسفل أو فعّل إذن الميكروفون.");
+        return;
+      }
+      const rec = new SpeechRec();
+      rec.lang = langSelect.value;
+      rec.interimResults = false;
+      micTrigger.classList.add("active-perm");
+      robotImg.classList.add("is-listening");
+      micHint.textContent = "جاري الاستماع...";
+      rec.onresult = (ev) => {
+        const spoken = ev.results[0][0].transcript;
+        chatInput.value = spoken;
+        submitChat();
+      };
+      rec.onerror = () => {
+        micHint.textContent = "(Mic Access?)";
+        speakText("تعذر الاستماع من الميكروفون، تأكد من السماح بالمايك.");
+      };
+      rec.onend = () => {
+        micTrigger.classList.remove("active-perm");
+        robotImg.classList.remove("is-listening");
+        micHint.textContent = "(Mic Access?)";
+      };
+      rec.start();
+    };
+
+    async function sendToOpenRouter(text, imageUrl = null) {
+      const apiKey = apiKeyInput.value.trim();
+      const model = modelInput.value.trim() || "openrouter/free";
+      if (!apiKey) {
+        speakText("أضف مفتاح OpenRouter من الإعدادات أولاً.");
+        return;
+      }
+      robotBubble.textContent = "🤔 ...";
+
+      const sysMsg = {
+        role: "system",
+        content: `You are a friendly, expressive AI robot. Reply strictly in ${langSelect.value}. Keep responses natural, short, and lively so they sound great when spoken aloud.`
+      };
+      const userContent = imageUrl
+        ? [{ type: "text", text }, { type: "image_url", image_url: { url: imageUrl } }]
+        : text;
+
+      try {
+        const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${apiKey}`,
+            "Content-Type": "application/json",
+            "HTTP-Referer": location.href || "https://localhost",
+            "X-Title": "Live AI Robot"
+          },
+          body: JSON.stringify({
+            model,
+            messages: [sysMsg, ...history.slice(-8), { role: "user", content: userContent }]
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || `HTTP ${res.status}`);
+        const reply = data.choices?.[0]?.message?.content?.trim() || "تمام!";
+        history.push({ role: "user", content: text });
+        history.push({ role: "assistant", content: reply });
+        pushBubble("bot", reply);
+        speakText(reply);
+      } catch (err) {
+        speakText("حدث خطأ في الاتصال: " + err.message);
+      }
+    }
+
+    function submitChat() {
+      unlockAudioOnce();
+      const val = chatInput.value.trim();
+      if (!val) return;
+      chatInput.value = "";
+      pushBubble("user", val);
+      sendToOpenRouter(val);
+    }
+
+    sendArrow.onclick = submitChat;
+    chatInput.onkeydown = (e) => { if (e.key === "Enter") submitChat(); };
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const startMsg = langPrompts["ar-SA"];
+      pushBubble("bot", startMsg);
+      speakText(startMsg);
+    });
   </script>
 </body>
 </html>
