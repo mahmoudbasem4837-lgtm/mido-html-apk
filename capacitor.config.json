@@ -1,6 +1,6 @@
 {
-  "appId": "com.medo.htmltoapk",
-  "appName": "تطبيقي",
+  "appId": "com.medo.app",
+  "appName": "robot",
   "webDir": "www",
   "server": {
     "androidScheme": "https"
